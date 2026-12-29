@@ -44,5 +44,21 @@ See every skill that 2026 AI jobs in tech ask for, learn each one from recognise
 - **The other apps keep their approval step.** Everything sent waits there for a yes, so the switch cannot put a wrong line in a CV.
 - **Fields start near technology**, because the job boards that can be read are those of technology companies.
 
+## Third version, December 28 and 29, 2026
+
+**Asked for by the user**
+- A roadmap for anything, not only a job: learning to cook, a big project for a company. It is made from a prompt, on the page or through MCP. Sources come from Claude or from the person.
+- Menus that are clearly apart. Not everything in one list, as before.
+- For each job, an Offers tab with three to five offers of its own: published in the last 24 hours, fully remote, possible from France, in English or French, from €65,000 a year. Nothing is shown when nothing passes. The same offers must not come back in every job.
+- One button that puts an offer in Tremplin and Resume Studio, carried by Claude Code or Codex.
+- A professional design, and an MCP tool for everything new.
+
+**Chosen by the builder**
+- **A project has its own small map** instead of a selection of stations of a field: cooking has no field here. A station that a field map already has is taken from there, so what is known counts in both places.
+- **The strict rules for sources stay on the field maps.** A project may use an old page: the date is shown, not judged. The app still opens every page.
+- **The app checks the rules of an offer on the page itself.** What Claude says about an offer does not count. No salary on the page means no offer, so most days have few.
+- **An offer belongs to one job for good**, by address and by title and company. This is a rule of the database class, not a wish in a prompt.
+- **The click on Send is the approval.** One run makes one call to one tool, and the text is the one the app holds.
+
 ## Not included
 Accounts and passwords (a profile is a name on this computer), hosting, a mobile app, automatic additions to a map.

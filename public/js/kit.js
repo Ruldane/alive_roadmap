@@ -1,7 +1,7 @@
 // Pieces that several panels share.
 import { copy, h } from "./dom.js";
 
-export const busy = (text, props) => h("p.busy", { role: "status", ...props }, text);
+export const busy = (text, props) => h("p.busy", { role: "status", ...props }, h("i", { "aria-hidden": "true" }), text);
 export const noKey = () => h("p.nokey", {}, "The AI features need an Anthropic API key. Put it in the ", h("code", {}, ".env"), " file of the project, then start the app again. The key stays on this computer.");
 export const chip = (app, id) => { const s = app.skill(id); return s && h("button.chip", { class: `chip ${app.status(id)}`, style: { "--c": app.line(s.line).color }, onclick: () => app.open("skill", id) }, h("i", { "aria-hidden": "true" }), s.name); };
 export const alert = (text) => (text ? h("p.bad", { role: "alert" }, text) : null);
@@ -27,4 +27,4 @@ export async function work(d, label, again, run) {
 export const input = (d, name, props = {}) => { const el = h(props.rows ? "textarea" : "input", { ...props, oninput: (e) => { d[name] = props.type === "number" ? Number(e.target.value) : e.target.value; } }); el.value = d[name] ?? ""; return el; };
 
 /** Without a token for the other app, Claude Code or Codex can do the same work: it is connected to both. */
-export const askAssistant = (app, text) => h("button.plain", { onclick: () => copy(`${text} Use the ai-roadmap tools, with map "${app.map}"${app.person ? ` and profile "${app.human()?.name}"` : ""}.`, "Copied. Paste it into Claude Code or Codex.") }, "Copy a request for Claude Code or Codex");
+export const askAssistant = (app, text) => h("button.plain", { type: "button", onclick: () => copy(`${text} Use the ai-roadmap tools, with map "${app.map}"${app.person ? ` and profile "${app.human()?.name}"` : ""}.`, "Copied. Paste it into Claude Code or Codex.") }, "Copy a request for Claude Code or Codex");

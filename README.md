@@ -2,13 +2,13 @@
 
 # Skills Map 2026
 
-**Every skill that jobs really ask for, drawn like a metro map.**<br>
-One line per theme, one station per skill, and a source by a recognised expert for every point to learn.
+**Learn what a job really asks for, or anything else, on a metro map.**<br>
+One line per theme, one station per skill, and sources whose page was opened and read.
 
 ![Node 24](https://img.shields.io/badge/Node-24+-00843D)
 ![TypeScript, no build](https://img.shields.io/badge/TypeScript-no_build_step-0A2F8F)
-![MCP server, 56 tools](https://img.shields.io/badge/MCP_server-56_tools-C13F8E)
-![124 tests](https://img.shields.io/badge/tests-124-FFCE00)
+![MCP server, 72 tools](https://img.shields.io/badge/MCP_server-72_tools-C13F8E)
+![144 tests](https://img.shields.io/badge/tests-144-FFCE00)
 
 [Start it](#start-it) · [What you can do](#what-you-can-do) · [How it works](#how-it-works) · [MCP server](#connect-the-mcp-server) · [Limits](#limits-to-know)
 
@@ -50,10 +50,12 @@ Everything else is optional, and the app works without it:
 |---|---|
 | Node alone | the four maps, the lessons, the sources, the demand figures |
 | + Docker | profiles, personal roadmaps, offers, projects, proofs |
-| + an Anthropic API key | the teacher, quizzes, finer plans, project reviews, new skill proposals |
-| + [Claude Code](https://code.claude.com) | articles chosen for you every day, and control of the whole app by talking to it |
+| + [Claude Code](https://code.claude.com) | a roadmap for any project, articles and fresh offers every day, and control of the whole app by talking to it |
+| + an Anthropic API key | the teacher, quizzes, finer plans, reviews of your code, new skill proposals |
 
 ## What you can do
+
+The page has five menus: **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list.
 
 ### Open a station and learn it
 
@@ -68,24 +70,42 @@ Each station says what the skill is, what it is for, what to learn, an example, 
 
 **Every point has a source that teaches it**, with the exact words to find on the page. At the bottom, the station lists the real postings that ask for the skill.
 
-### Build your own roadmap
+### Make a roadmap for anything
 
-<img src="docs/images/profile.png" alt="The roadmap of a made-up person called Alex, towards AI Engineer: known stations are filled, the route is numbered" width="100%">
+<img src="docs/images/project.png" alt="The map of a project, Web app on Kubernetes: four lines and fourteen stations, numbered in the order to learn" width="100%">
 
-The general map belongs to nobody. Create a profile, and you get a personal copy where you mark what you know. (Alex, above, is made up.)
+Write what you want to learn or build, in your own words: cook simple dishes, put an application online, prepare a big project at work. Claude draws a map for it, with a short lesson and two or three sources for each station. It takes five to ten minutes, and you see the map after about two.
+
+- **You stay in control.** Add your own links, ask for more sources, mark what you know, remove a station, draw it again.
+- **Every source says who brought it**: "Found by Claude" or "Added by you".
+- **What you know counts.** A station that a field map already has is shared with it.
+- **It is private.** Claude is told never to put a detail of your project in a web search.
+
+### Follow the route to a job
+
+<img src="docs/images/profile.png" alt="The route of a made-up person called Robin to AI Engineer: known stations are filled, the route is numbered" width="100%">
+
+The general map belongs to nobody. Create a profile, and you mark what you know. (Robin, above, is made up.)
 
 - **A route to a job.** Choose one from the map or type your own. The route puts the skills you miss in the right order, with a rough number of weeks.
-- **A route to a project.** Describe what you want to build, and get the stations it needs.
 - **Your offers.** Paste job postings. The app names the one skill that brings you closest to most of them.
 - **Proof.** Build a small project for a skill and give its GitHub address. When the code shows every criterion, the station turns gold.
 - **Articles.** Three or four recent ones a day, chosen for your jobs and projects.
+
+### See fresh offers for each job
+
+<img src="docs/images/offers.png" alt="The Offers tab of a job, with two sample offers: salary, place, age, and a button to send each one" width="100%">
+
+Each job has its own Offers tab, with up to five offers a day. (The two above are samples.) The app opens each page and keeps an offer only when all of this is written on it: published in the last 24 hours, fully remote, possible from France, in English or French, and paid from €65,000 a year.
+
+An offer is never shown twice, in no other job and on no other day. Most days have few that pass, and then the tab says so. One button puts an offer in Tremplin and Resume Studio, two companion apps, if you have them. Nothing is sent to an employer.
 
 ### Change field, or read it on a phone
 
 <table>
 <tr>
 <td width="60%"><img src="docs/images/security.png" alt="The cybersecurity map, with nine lines and 45 stations"></td>
-<td width="20%"><img src="docs/images/phone-lines.png" alt="On a phone, each line becomes a vertical strip"></td>
+<td width="20%"><img src="docs/images/phone-lines.png" alt="A project on a phone: its stations in the order to learn them"></td>
 <td width="20%"><img src="docs/images/phone-station.png" alt="A station on a phone"></td>
 </tr>
 </table>
@@ -104,7 +124,7 @@ The count is made again every week. An arrow for "more asked" or "less asked" ap
 
 ### 2. A link has to earn its place
 
-The same code checks every link, whether it comes from you or from an AI assistant:
+The same code checks every link of the general maps, whether it comes from you or from an AI assistant:
 
 <img src="docs/images/link-rules.png" alt="A new link passes four checks before it is on the map: who, when, how many, where. One no is enough to refuse it." width="100%">
 
@@ -114,6 +134,8 @@ The same code checks every link, whether it comes from you or from an AI assista
 - **Where.** The words that teach the point are on the page. For a video or a course, the chapter is named.
 
 The four lists hold 190 experts and organisations, each with the reason it is there. The tests fail if any point of any station is left without a source.
+
+A project of your own is freer: its subject has no list of experts, and you may add any page. The app still opens each one, and shows its author and date.
 
 ### 3. The map and the people never mix
 
@@ -125,7 +147,9 @@ The web app and the MCP server can write at the same time. Both go through the s
 
 | Claude does this | The code checks this |
 |---|---|
-| plans a route or a project | only real stations, prerequisites added, order computed |
+| plans the route to a job | only real stations, prerequisites added, order computed |
+| draws the map of a project | no station twice, no circle, each source opened |
+| finds a job offer | date, place, salary and language are read on the page itself |
 | reads a job posting | each quote is really in the posting |
 | proposes a new skill | quotes from real postings, asked for by at least 6 companies and 2% of postings |
 | reviews your project | each quote is really in the file |
@@ -134,22 +158,23 @@ A proposed skill waits for your yes. Nothing is added to a map by itself.
 
 ### The code
 
-About 5,000 lines, no framework, no build step. Node runs the TypeScript directly, and the page is plain JavaScript that draws the map in SVG.
+About 5,800 lines, no framework, no build step. Node runs the TypeScript directly, and the page is plain JavaScript that draws the map in SVG.
 
 ```
 src/        server.ts (web app), mcp.ts (MCP server), daily.ts and weekly.ts (updates)
-            store.ts and people.ts are the only doors to the data
+            projects.ts and build.ts (a roadmap for anything), openings.ts (fresh offers)
+            store.ts, people.ts, projects.ts, articles.ts and openings.ts are the only doors to the data
 public/     the page: net.js computes the lines, map.js draws them
 data/       the four maps, their experts, and the postings that were counted
 docs/       one short file per part of the project
-test/       124 tests, with a real MCP client and an in-memory Postgres
+test/       144 tests, with a real MCP client and an in-memory Postgres
 ```
 
-To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md) and [how the market is counted](docs/market.md).
+To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md), [how the market is counted](docs/market.md), [projects](docs/projects.md) and [fresh offers](docs/openings.md).
 
 ## Connect the MCP server
 
-Everything the page can do, an assistant can do, or nearly. The server needs no API key. Replace the path with yours.
+Everything the page can do, an assistant can do. The server needs no API key. Replace the path with yours.
 
 **Claude Code**, for all your projects:
 
@@ -175,11 +200,12 @@ On Windows, write the path with forward slashes: `C:/Users/you/alive_roadmap/src
 Then just talk to it:
 
 - "Create a profile for me. I want to become an AI Engineer and I have 8 hours a week."
-- "I want to build an assistant that answers customers from our help pages. Make me a roadmap for it."
+- "I want to learn to cook simple French dishes. Make me a roadmap for it."
+- "Find fresh offers for my jobs, and put the second one in Tremplin and Resume Studio."
 - "Here is a job posting. Which skills am I missing?"
 - "Add a skill about browser agents, with three good sources."
 
-The 56 tools read the maps, manage profiles, jobs, projects and offers, record proofs, and add skills, sources or a whole new field. The list is in [docs/mcp.md](docs/mcp.md).
+The 72 tools read the maps, manage profiles and jobs, draw projects, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
 
 ## Turn on the options
 
@@ -189,9 +215,9 @@ Copy `.env.example` to `.env`, put your Anthropic API key after `ANTHROPIC_API_K
 
 The features use Claude Opus 5.6. They stop when a session has spent `MAX_SPEND_USD`, 3 dollars unless you change it. If the model declines a request, another Claude model may answer. Opus 5.6 requires an account with standard 30 day data retention.
 
-### Articles every day
+### Articles and offers every day
 
-While the app is open, it looks for articles by itself when Claude Code is installed. To get them with the app closed:
+While the app is open, it looks for articles and offers by itself when Claude Code is installed. Each search has a switch under "This week". To get them with the app closed:
 
 ```
 npm run daily:on          every day at 08:00, or: npm run daily:on 07:30
@@ -199,7 +225,7 @@ npm run daily:status      is it on, and when is the next run
 npm run daily:off         stop it
 ```
 
-On Windows this creates a scheduled task. On macOS and Linux it prints the line to add to `crontab`. Claude Code uses your own subscription. In that run it can only search the web and use four tools of this server, with no access to your files.
+On Windows this creates a scheduled task. On macOS and Linux it prints the line to add to `crontab`. Claude Code uses your own subscription. In these runs it can only search the web and use a few tools of this server, with no access to your files.
 
 ### Two companion apps
 
@@ -209,14 +235,15 @@ The code can also keep skills in step with Tremplin and Resume Studio, two separ
 
 - The app listens on `127.0.0.1` only, and refuses requests that come from another website.
 - Your API key stays in `.env`. It is never sent to the page, printed or saved elsewhere.
-- Profiles, offers and marks stay in your own database. They leave it only when you use a feature that needs it: a call to Claude, the daily search, or the companion apps if you switch them on.
+- Profiles, projects, offers and marks stay in your own database. They leave it only when you use a feature that needs it: a call to Claude, the drawing of a project, the daily search, or the companion apps if you switch them on.
 - `.env`, profiles, backups and the full text of postings are not in git.
 
 ## Limits to know
 
 - **This is not the whole job market.** The boards belong mostly to technology and AI companies, many of them American. A field they do not hire for, such as cooking, needs other boards.
 - **Counting words is a good measure, not a perfect one.** A posting can ask for a skill in unusual words.
-- **The AI features inside the app have not been tried with a real key.** They are tested with prepared answers.
+- **Few offers pass the rules.** Many postings show no salary, and are left out. Some days have none.
+- **The features that use an API key have not been tried with a real key.** They are tested with prepared answers.
 - **What a video teaches is judged from its chapters and description**, because a program cannot read the transcript.
 - **Udemy pages are not checked again each week**, because Udemy refuses automatic reading.
 - **The lessons were written with AI and reread**, but not every code example was run.
@@ -236,4 +263,4 @@ To save the profiles: `docker compose exec db pg_dump -U roadmap roadmap > peopl
 
 ## License
 
-The code is under the [MIT license](LICENSE). The typefaces, Sofia Sans and JetBrains Mono, are under the [SIL Open Font License](public/fonts/OFL.txt). The pages, videos and courses the maps link to, and the short quotes from them, belong to their authors.
+The code is under the [MIT license](LICENSE). The typefaces, Sofia Sans and JetBrains Mono, are under the [SIL Open Font License](public/fonts/OFL.txt). The icons are [Phosphor Icons](https://phosphoricons.com), under the MIT license. The pages, videos and courses the maps link to, and the short quotes from them, belong to their authors.

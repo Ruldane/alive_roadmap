@@ -12,7 +12,7 @@ The app judges the code, not who wrote it, and says so.
 Both are the user's own local apps, reached through their MCP servers. `relay.ts` picks the way, for each app:
 
 - **A token in `.env`**: the app calls the server itself (`McpNeighbour`).
-- **No token**: Claude Code, already connected to both, makes the call (`ClaudeNeighbour`). The app never sees its credentials.
+- **No token**: Claude Code, already connected to both, makes the call (`ClaudeNeighbour`). When it is missing, signed out or out of its limit, Codex does it. The app never sees its credentials.
 
 The rest of the code sees one `Neighbour` and does not care which.
 

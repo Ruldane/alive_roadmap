@@ -10,7 +10,8 @@ import { People } from "../src/people.ts";
 import { upgraded } from "../src/profiles.ts";
 import { Atlas } from "../src/store.ts";
 import { titled } from "../src/titles.ts";
-import { page, posting, roadmap, tempDir, testDb } from "./helpers.ts";
+import { Projects } from "../src/projects.ts";
+import { drawing, page, posting, roadmap, tempDir, testDb } from "./helpers.ts";
 
 /** An AI map, and a kitchen map with its own postings. Forty AI titles say "Full Stack", and those never ask for evals. */
 function open(t: TestContext) {
@@ -82,11 +83,12 @@ test("a job somebody added has a private reading list, and many goals take turns
   assert.deepEqual((await targets(store)).map((x) => [x.goal, ownerOf(x.goal)]), [["job:ai-engineer", null], [ownJobGoal(me, "my-full-stack-developer"), me]]);
   await articles.add({ ...store, info: () => store.info(), skill: () => store.skill("rag"), experts: () => store.experts(), roadmap: () => store.roadmap(), open: async (u: string) => page(u, { published: new Date().toISOString().slice(0, 10), english: true }) } as never, ownJobGoal(me, "my-full-stack-developer"), { url: "https://ada.dev/p", about: "It shows how a team measured its answers.", why: "You can explain how to prove a change.", skills: ["rag"] });
   assert.deepEqual([(await articles.list("ai")).length, (await articles.list("ai", { goals: [ownJobGoal(me, "my-full-stack-developer")] })).length], [0, 1]);
-  await store.changeProfile(me, (p) => { p.projects = Array.from({ length: 8 }, (_, n) => ({ id: `p${n}`, name: `P${n}`, description: "d", hoursPerWeek: 1, created: "", made: "", by: "words" as const, summary: "", stops: [], missing: [] })); });
+  const projects = new Projects(atlas);
+  for (let n = 0; n < 8; n++) { await projects.create(me, { name: `P${n}`, description: "Learn to cook at home." }); await projects.draw(me, `p${n}`, drawing()); }
   const ran: string[] = [], run: Run = async (x) => { ran.push(x.goal); };
-  await findArticles([store], articles, { run }); await findArticles([store], articles, { run });
+  await findArticles([store], articles, { run, projects }); await findArticles([store], articles, { run, projects });
   assert.deepEqual([ran.length, new Set(ran).size], [MAX_TARGETS, MAX_TARGETS]);
   await store.people!.db.query("update searches set day = current_date - 1");
-  await findArticles([store], articles, { run });
+  await findArticles([store], articles, { run, projects });
   assert.equal(new Set(ran).size, 10, "the goals left out yesterday come first");
 });

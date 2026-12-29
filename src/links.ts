@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { skillsIn } from "./demand.ts";
 import { hasTerm, prepare, type Prepared } from "./match.ts";
+import type { forApps } from "./openings.ts";
 import { today } from "./rules.ts";
 import type { Skill } from "./schema.ts";
 import { has, higher, statusIn, type Marked, type Need, type Offer, type Profile, type Waiting } from "./profiles.ts";
@@ -228,6 +229,12 @@ export async function sendCourse(tremplin: Neighbour, course: ReturnType<typeof 
 }
 /** Resume Studio reads the repository itself and proposes facts. They wait for the user there. */
 export async function sendProof(resume: Neighbour, repo: string) { await resume.call("import_github_evidence", { candidateId: await candidateOf(resume), url: repo }); }
+
+/** One fresh offer to one app. Resume Studio makes an application of it, with the status "saved": nothing is sent to the employer. */
+export async function sendOpening(app: App, to: Neighbour, x: ReturnType<typeof forApps>) {
+  if (app === "tremplin") await to.call("postings_add_posting", x.tremplin);
+  else await to.call("create_application", { candidateId: await candidateOf(to), ...x.resume });
+}
 
 export type Neighbours = Record<App, Neighbour>;
 export const neighboursFrom = (env: NodeJS.ProcessEnv): Neighbours => ({

@@ -26,7 +26,9 @@ To repair: copy a file from `history/` over `roadmap.json`.
 | `people` | name. A deleted person is only marked, with `deleted` |
 | `roadmaps` | one row per person and map: a whole `Profile` as JSON |
 | `roadmap_history` | the state of that row at the first change of each day |
-| `articles`, `reads`, `searches` | the daily reading, who read what, one line per search |
+| `projects` | one row per project: its text, map, lessons, links and marks as JSON. A deleted one is only marked |
+| `openings` | fresh offers with their text, and what was hidden or sent. They stay, so that none is shown twice |
+| `articles`, `reads`, `searches` | the daily reading, who read what, one line per search, for offers too |
 | `linked` | the one person whose Tremplin and Resume Studio these are |
 | `imported` | old files taken over once, such as `progress.json` |
 

@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createMcp } from "../src/mcp.ts";
+import { createMcp, readTarget } from "../src/mcp.ts";
+import type { Raw } from "../src/openings.ts";
 import { People } from "../src/people.ts";
 import { Atlas } from "../src/store.ts";
-import { lesson, page, postings, tempDir, testDb } from "./helpers.ts";
+import { drawing, lesson, page, postings, tempDir, testDb } from "./helpers.ts";
 
 const caller = (client: Client) => async (name: string, args: Record<string, unknown> = {}) => {
   const r = await client.callTool({ name, arguments: args }) as { content: { text: string }[]; isError?: boolean }, text = r.content[0].text;
@@ -20,7 +21,9 @@ async function connect(t: TestContext, options: Parameters<typeof createMcp>[1] 
   const client = new Client({ name: "test", version: "1.0.0" });
   await Promise.all([createMcp(atlas, options).connect(b), client.connect(a)]);
   t.after(() => client.close());
-  return { client, call: caller(client), store };
+  /** Another server on the same data, with fewer tools. */
+  const more = async (options: Parameters<typeof createMcp>[1]) => { const [x, y] = InMemoryTransport.createLinkedPair(), c = new Client({ name: "run", version: "1.0.0" }); await Promise.all([createMcp(atlas, options).connect(y), c.connect(x)]); t.after(() => c.close()); return caller(c); };
+  return { client, call: caller(client), store, more };
 }
 
 test("the real program answers over stdio, reads the map without the database, and shows the daily search four tools only", async (t) => {
@@ -30,7 +33,7 @@ test("the real program answers over stdio, reads the map without the database, a
     t.after(() => client.close());
     return client;
   };
-  const [full, daily] = await Promise.all([start({}), start({ ROADMAP_TOOLS: "list_experts,list_articles,search_skills,suggest_article", ROADMAP_TARGET: "ai|job:ai-engineer" })]), call = caller(full);
+  const [full, daily] = await Promise.all([start({}), start({ ROADMAP_TOOLS: "list_experts,list_articles,search_skills,suggest_article", ROADMAP_TARGET: "articles|ai|job:ai-engineer" })]), call = caller(full);
   assert.equal((await call("get_overview")).data.skills, 3);
   const { text, error } = await call("list_profiles");
   assert.ok(error && /Open Docker Desktop/.test(text) && !text.includes("secret-word"), text);
@@ -39,7 +42,7 @@ test("the real program answers over stdio, reads the map without the database, a
 test("a client can read the map", async (t) => {
   const { client, call } = await connect(t);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 56);
+  assert.equal(tools.length, 72);
   assert.ok(tools.every((x) => x.description && x.annotations));
   assert.equal((await call("get_overview")).data.skills, 3);
   assert.deepEqual((await call("search_skills", { job: "ai-engineer" })).data.skills.map((s: { id: string; demand: string }) => [s.id, s.demand]), [["python", "100%"], ["rag", "50%"], ["evals", "25%"]]);
@@ -125,21 +128,67 @@ test("an assistant can do everything the page does with a profile", async (t) =>
   assert.match((await call("get_route")).text, /Say which job: ai-engineer, my-ai-developer/);
   assert.equal((await call("search_skills", { profile: "Robin", job: "AI Developer" })).data.skills[1].demand, "50%");
   assert.equal((await call("plan_job", { job: "AI Developer", hoursPerWeek: 2, plan: { summary: "Checks first.", stops: [{ skill: "rag", hours: 5, why: "To search." }] } })).data.route.stops.length, 2);
-  await call("plan_project", { name: "Clinic", description: "An assistant that answers the questions of a clinic with RAG.", plan: { summary: "s", stops: [{ skill: "rag", hours: 5, why: "To search." }], missing: [] } });
   await call("read_posting", { text: "We build RAG systems in Python for our customers. ".repeat(4), keep: true, title: "Engineer", company: "Acme" });
   const p = (await call("get_profile")).data;
-  assert.deepEqual([p.jobs.map((j: any) => [j.id, j.route.stops.length]), p.projects[0].id, p.offers[0].id], [[["ai-engineer", 3], ["my-ai-developer", 2]], "clinic", "engineer-acme"]);
+  assert.deepEqual([p.jobs.map((j: any) => [j.id, j.route.stops.length]), p.offers[0].id], [[["ai-engineer", 3], ["my-ai-developer", 2]], "engineer-acme"]);
   assert.equal((await call("plan_job", { from: "offers" })).data.route.stops.length, 2);
   await call("update_offer", { offer: "engineer-acme", action: "close" }); await call("update_offer", { offer: "engineer-acme", action: "remove" });
   await call("import_levels", { skills: [{ name: "RAG", level: "validated" }, { name: "Python", level: "declared" }] });
   assert.deepEqual((await call("answer_levels", { yes: ["RAG", "Python"] })).data, { profile: "Robin", filled_in: 1, to_confirm_on_the_page: ["RAG"] });
-  assert.match((await call("delete_project", { project: "clinic", confirm_name: "clinic" })).text, /name does not match/);
-  await call("delete_project", { project: "clinic", confirm_name: "Clinic" }); await call("remove_job", { job: "AI Developer" });
+  await call("remove_job", { job: "AI Developer" });
   const u = (await call("update_profile", { name: "Robin B", hoursPerWeek: 12, about: "Developer." })).data.updated;
-  assert.deepEqual([u.name, u.hours_per_week, u.jobs.length, u.projects, u.open_offers], ["Robin B", 12, 1, [], 0]);
+  assert.deepEqual([u.name, u.hours_per_week, u.jobs.length, u.open_offers], ["Robin B", 12, 1, 0]);
   assert.match((await call("delete_profile", { profile: "Robin B", confirm_name: "Robin" })).text, /name does not match/);
   await call("delete_profile", { profile: "Robin B", confirm_name: "Robin B" });
   assert.deepEqual([await store.profiles(), (await call("change_settings", { daily: false })).data.daily], [[], false]);
+});
+test("a project is drawn, changed and deleted through the tools", async (t) => {
+  const asked: string[] = [], { call } = await connect(t, { runner: async (x) => { asked.push(x.target); } });
+  await call("create_profile", { name: "Robin" });
+  assert.match((await call("create_project", { name: "Clinic", description: "Answer the phone of a clinic.", map: drawing({ lines: [{ id: "x", name: "X" }] }) })).text, /line that does not exist/);
+  assert.deepEqual((await call("list_projects")).data.projects, [], "a refused map leaves nothing behind");
+  const { project } = (await call("create_project", { name: "Clinic", description: "Answer the phone of a clinic.", map: drawing() })).data;
+  assert.deepEqual([project.stations, project.known], [3, 0]);
+  await call("add_project_link", { project: "Clinic", station: "greet", url: "https://www.who.int/phone", type: "docs", by: "WHO, public body", note: "How to greet." });
+  await call("set_project_station", { project: "Clinic", changes: { name: "Test it", line: "talk", needs: ["answer"], hours: 2, why: "To be sure.", lesson: { ...lesson(), why: undefined } } });
+  await call("mark_project_station", { project: "Clinic", station: "rag", status: "known" });
+  const p = (await call("get_project", { project: "Clinic" })).data;
+  assert.deepEqual([p.stations.map((s: any) => s.id), p.known, p.stations.find((s: any) => s.id === "greet").sources[0].added_by], [["greet", "rag", "answer", "test-it"], 1, "Claude"]);
+  assert.equal((await call("search_skills", { profile: "Robin", status: "known" })).data.total, 1, "the mark is on the AI map too");
+  await call("remove_project_station", { project: "Clinic", station: "answer" });
+  assert.deepEqual((await call("get_project", { project: "Clinic" })).data.stations.at(-1).needs, ["greet", "rag"]);
+  await call("build_project_now", { project: "Clinic", station: "greet" });
+  assert.match(asked[0], /^project\|robin.*\|clinic/);
+  assert.match((await call("delete_project", { project: "Clinic", confirm_name: "clinic" })).text, /name does not match/);
+  await call("delete_project", { project: "Clinic", confirm_name: "Clinic" });
+  assert.deepEqual((await call("list_projects")).data.projects, []);
+});
+test("a run of Claude Code reaches one project only, whatever it asks for", async (t) => {
+  const { store, call, more } = await connect(t);
+  await call("create_profile", { name: "Robin" }); await call("create_profile", { name: "Other" });
+  for (const profile of ["Robin", "Other"]) await call("create_project", { profile, name: "Bread", description: "Bake bread at home.", map: drawing() });
+  const robin = (await store.profiles()).find((p) => p.name === "Robin")!, run = await more({ target: { kind: "project", person: robin.id, id: "bread" }, only: ["get_project", "add_project_link"] });
+  await run("add_project_link", { profile: "Other", project: "bread", station: "greet", url: "https://ada.dev/bread", type: "article", by: "Ada, a baker", note: "The basics.", from_the_user: true });
+  const links = async (profile: string) => (await call("get_project", { profile, project: "Bread" })).data.stations[0].sources.map((s: any) => s.added_by);
+  assert.deepEqual([await links("Robin"), await links("Other")], [["Claude"], []]);
+  assert.equal((await run("delete_project", { project: "bread", confirm_name: "Bread" })).error, true);
+  assert.deepEqual([readTarget("articles|ai|job:x"), readTarget("project|a|b"), readTarget("openings|a"), readTarget()], [{ kind: "articles", map: "ai", goal: "job:x" }, { kind: "project", person: "a", id: "b" }, { kind: "openings", person: "a" }, undefined]);
+  assert.throws(() => readTarget("everything"));
+});
+test("offers are suggested, handed to the other apps and hidden through the tools", async (t) => {
+  const raw: Raw = { url: "https://jobs.example.com/1", title: "AI Engineer", company: "Acme", places: ["Europe"], remote: true, pay: { min: 80_000, currency: "EUR", period: "year" }, posted: new Date().toISOString(), text: "You will build agents and LLM systems for the team. We use AI and evaluate the model.", source: "example" };
+  const { call } = await connect(t, { sources: { read: async () => ({ offers: [], failed: [] }), rates: async () => ({ USD: 1.07 }), page: async (url) => ({ ...raw, url, ...(url.includes("low") ? { pay: { ...raw.pay!, min: 50_000 } } : {}) }) } });
+  await call("create_profile", { name: "Robin", jobs: ["ai-engineer"] });
+  assert.match((await call("suggest_opening", { map: "ai", job: "ai-engineer", url: "https://jobs.example.com/low" })).text, /minimum is €65,000/);
+  assert.match((await call("suggest_opening", { map: "ai", job: "cook", url: raw.url })).text, /does not go to that job/);
+  assert.equal((await call("suggest_opening", { map: "ai", job: "ai-engineer", url: raw.url })).data.salary, "€80,000 a year");
+  assert.match((await call("suggest_opening", { map: "ai", job: "ai-engineer", url: raw.url })).text, /already suggested/);
+  const [o] = (await call("list_openings")).data.jobs[0].untrusted_offers, one = (await call("get_opening", { offer: o.id })).data;
+  assert.match(one.tremplin.postings_add_posting.text, /^AI Engineer\nAcme/); assert.equal(one.resume_studio.create_application.company, "Acme");
+  await call("mark_opening_sent", { offer: o.id, app: "tremplin" });
+  assert.ok((await call("list_openings")).data.jobs[0].untrusted_offers[0].sent.tremplin);
+  await call("hide_opening", { offer: o.id });
+  assert.deepEqual((await call("list_openings")).data.jobs[0].untrusted_offers, []);
 });
 test("a proposal is accepted only once its station is complete", async (t) => {
   const { call, store } = await connect(t), quote = { posting: "p1", text: "Own GraphQL services" }, find = { name: "GraphQL", line: "base", level: 2, terms: ["graphql", "graph ql"], reason: "An API language." };

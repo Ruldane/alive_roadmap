@@ -24,11 +24,9 @@ export type Review = { repo: string; commit: string; on: string; passed: boolean
 export type Proof = { brief: Brief; made: string; review?: Review; sent?: string };
 /** A Tremplin skill that may be one of the map's stations. It waits for a yes or a no. */
 export type Waiting = { name: string; skill: string; level: Marked; sure: boolean };
-/** `missing`: what it needs and no station covers. */
-export type Project = { id: string; name: string; description: string; hoursPerWeek: number; created: string; made: string; by: "claude" | "words"; summary: string; stops: Stop[]; missing: string[] };
 export type Profile = {
   id: string; name: string; jobs: Aim[]; hoursPerWeek: number; about: string; created: string;
-  status: Record<string, Mark>; offersRoute: Route | null; projects: Project[]; offers: Offer[]; proofs: Record<string, Proof>;
+  status: Record<string, Mark>; offersRoute: Route | null; offers: Offer[]; proofs: Record<string, Proof>;
   /** What was answered for each Tremplin skill, and the level last applied. `skill: null` means "not this one". */
   matches: Record<string, { skill: string | null; level: Marked; sure: boolean }>; waiting: Waiting[];
   /** `relay`: Tremplin had news, and Resume Studio has not read it yet. */
@@ -56,7 +54,7 @@ export const NewProfile = z.object({
 });
 export type NewRoadmap = Omit<z.infer<typeof NewProfile>, "name">;
 export const RoadmapChanges = z.object({ hoursPerWeek: NewProfile.shape.hoursPerWeek.unwrap(), about: NewProfile.shape.about.unwrap() }).partial();
-export const blank = (id: string, { jobs: _, ...v }: z.infer<typeof NewProfile>, created: string): Profile => ({ id, ...v, jobs: [], created, status: {}, offersRoute: null, projects: [], offers: [], proofs: {}, matches: {}, waiting: [], synced: {} });
+export const blank = (id: string, { jobs: _, ...v }: z.infer<typeof NewProfile>, created: string): Profile => ({ id, ...v, jobs: [], created, status: {}, offersRoute: null, offers: [], proofs: {}, matches: {}, waiting: [], synced: {} });
 
 type Old = Omit<Profile, "jobs" | "offersRoute"> & { job?: string; route?: Route | null };
 /** Rows written when a roadmap had a single job. */

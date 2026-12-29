@@ -32,7 +32,7 @@ export function weekPanel(app, again) {
       h("p.quiet", {}, "The postings come from the public job boards of technology companies, so they show what those companies ask for, not the whole market.")),
     bad.length ? h("section", {}, h("h3", {}, `Links with a problem (${bad.length})`), h("ul.asks", {}, bad.map(([s, r]) => h("li", {}, chip(app, s.id), h("p", {}, link(r.url, {}, r.title), ` ${r.checked.problem ?? ""}`))))) : null,
     h("section", {}, h("h3", {}, "What runs by itself"),
-      toggle("weekly", "Weekly count", "Reads the job boards and opens every link."), toggle("scout", "Look for new skills", ai.ready ? "With each weekly count. About $0.25 of your API key." : "Needs an API key in the .env file."), toggle("daily", "Daily articles", "Claude Code looks for three or four, with your subscription."),
+      toggle("weekly", "Weekly count", "Reads the job boards and opens every link."), toggle("scout", "Look for new skills", ai.ready ? "With each weekly count. About $0.25 of your API key." : "Needs an API key in the .env file."), toggle("daily", "Daily articles", "Claude Code looks for three or four, with your subscription."), toggle("offers", "Fresh offers", "For each job of a profile, once a day, with your subscription."),
       ai.ready ? h("p.quiet", {}, `Spent with the API key since the app started: $${ai.spent.toFixed(2)} of $${ai.cap}.`) : null),
   ].filter(Boolean);
 }

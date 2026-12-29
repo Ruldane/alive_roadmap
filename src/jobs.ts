@@ -39,7 +39,7 @@ const isAiJob = (text: string) => (text.match(/\b(AI|LLMs?|ML|machine learning|a
 export const sortAI: Sort = (title, text) => { const roles = rolesFor(title); return roles.length && isAiJob(text) ? roles : []; };
 
 const NAMES: Record<string, string> = { openai: "OpenAI", langchain: "LangChain", elevenlabs: "ElevenLabs", posthog: "PostHog", livekit: "LiveKit", llamaindex: "LlamaIndex", ambiencehealthcare: "Ambience Healthcare", n8n: "n8n", supabase: "Supabase" };
-const properName = (c: string) => NAMES[c.toLowerCase()] ?? (c === c.toLowerCase() ? c[0].toUpperCase() + c.slice(1) : c);
+export const properName = (c: string) => NAMES[c.toLowerCase()] ?? (c === c.toLowerCase() ? c[0].toUpperCase() + c.slice(1) : c);
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", "#39": "'" };
 export const plain = (html: string) => html
   .replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, e) => ENTITIES[e]).replace(/<[^>]+>/g, " ").replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, e) => ENTITIES[e]).replace(/\s+/g, " ").trim();

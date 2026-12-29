@@ -1,17 +1,14 @@
-# People, routes and projects
+# People, routes and offers
 
 A person has one name and one `Profile` per map (`profiles.ts`). The page opens on the general map; choosing a person shows their marks.
 
 ## Marks
 `unmarked < learning < known < proven`. `has()` is true from `known` on. A person can set the first three. `proven` comes from a review that passed, or from a level validated in Tremplin. An import can raise a mark, never lower one.
 
-## Two kinds of roadmap
-- **Route to a job** (`planRoute` in `coach.ts`): one for each job in `Profile.jobs`, up to 20 per map. Adding a job plans its route from the demand at once, which costs nothing. "Plan it again" may use Claude, and `plan_job` takes the plan of an assistant. `offersRoute` is one more, towards all the open offers.
-- **Project** (`planProject` in `projects.ts`): up to 12 per map. The person describes what they want to build. Claude chooses the stations, Claude Code does it over MCP with `plan_project`, or the words of the description do when there is no key.
+## Route to a job
+`planRoute` in `coach.ts`: one for each job in `Profile.jobs`, up to 20 per map. Adding a job plans its route from the demand at once, which costs nothing. "Plan it" may use Claude, and `plan_job` takes the plan of an assistant. `toStops` keeps only real stations, leaves out what is known, adds the missing prerequisites and puts everything in order.
 
-Whoever chooses, `toStops` keeps only real stations, leaves out what is known, adds the missing prerequisites and puts everything in order. `missing` lists what the project needs and the map does not have.
-
-Both kinds share the same marks: learning Python for one project counts for all.
+Every route shares the same marks: learning Python for one job counts for all, and for a project that has the station. Projects are in [projects.md](projects.md).
 
 ## Which jobs fit a map
 `Aim.id` is a job of the map, or `my-<name>` for a job the person added by its name. The second kind never appears on the general map.
@@ -22,6 +19,8 @@ Both kinds share the same marks: learning Python for one project counts for all.
 A profile written when there was a single job (`job`, `route`) is changed by `upgraded` when it is read.
 
 ## Offers
+These are the postings the person brought. The ones the app finds are in [openings.md](openings.md).
+
 A posting pasted in the page, or read from Resume Studio, becomes an `Offer` with the stations it asks for (`must`, `asked`, `plus`). `nextBest` ranks the missing stations: how many open offers ask for it, and for how many it is the last one missing. An offer with one gap left weighs more than one with ten.
 
 ## Privacy

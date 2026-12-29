@@ -5,13 +5,24 @@ import { alert, askAssistant, busy, chip, draft, input, noKey, work } from "./ki
 const LEVEL = { 1: "Start here", 2: "Builds on the basics", 3: "Advanced" };
 const TYPE = { article: "Article", video: "Video", course: "Course", docs: "Docs" }, VERB = { article: "Read", video: "Watch", course: "Follow", docs: "Read" };
 
+/** The top of a station: its line, its name, and what it is in one sentence. */
+export const heading = (l, name, summary, note) => h("header.station", { style: { "--c": l.color, "--on": l.ink } }, h("p.where", {}, h("b", {}, l.number), l.name, note ? h("span", {}, note) : null), h("h2", {}, name), h("p.lead", {}, summary));
+/** What a lesson teaches: the same for a station of a field and one of a project. */
+export const lessonParts = (lesson) => [
+  h("section", {}, h("h3", {}, "Example: ", lesson.example.title), h("p", {}, lesson.example.text), lesson.example.code ? h("pre", { tabindex: 0 }, h("code", {}, lesson.example.code)) : null),
+  h("section.pitfall", {}, h("h3", {}, "Common mistake"), h("p", {}, lesson.pitfall)),
+  h("section", {}, h("h3", {}, "You know it when you can"), h("ul.check", {}, lesson.check.map((x) => h("li", {}, x)))),
+];
+/** The two marks a person puts on a station. */
+export const markButtons = (is, set) => { const button = (status, label) => h("button", { class: `mark-${status}`, id: `mark-${status}`, "aria-pressed": String(is === status), onclick: () => set(is === status ? "unmarked" : status) }, h("i", { "aria-hidden": "true" }), label); return h("div.marks", { role: "group", "aria-label": "Do you know this?" }, button("known", "I know it"), button("learning", "To learn")); };
+
 export function skillPanel(app) {
-  const s = app.skill(app.selected);
+  const s = app.skill(app.at.open);
   if (!s) return [];
   const l = app.line(s.line), { lesson } = s, role = app.role(), share = app.share(s), after = app.state.skills.filter((x) => x.prereqs.includes(s.id)), mapped = s.resources.some((r) => r.covers?.length);
   const main = mapped ? s.resources.filter((r) => r.covers?.length && !r.more) : s.resources.filter((r) => !r.more), more = s.resources.filter((r) => !main.includes(r));
   return [
-    h("header.station", { style: { "--c": l.color, "--on": l.ink } }, h("p.where", {}, h("b", {}, l.number), l.name, h("span", {}, LEVEL[s.level])), h("h2", {}, s.name), h("p.lead", {}, lesson.summary)),
+    heading(l, s.name, lesson.summary, LEVEL[s.level]),
     marks(app, s),
     share === null ? null : h("p.asked", {}, h("strong", {}, pct(share)), role ? ` of ${role.name} postings ask for it` : ` of ${app.state.map.name} postings ask for it, at ${s.demand.companies} companies`),
     movement(app, s),
@@ -19,9 +30,7 @@ export function skillPanel(app) {
     h("section", {}, h("h3", {}, "What it is for"), h("p", {}, lesson.why)),
     h("section", {}, h("h3", {}, "What to learn"), mapped ? h("p.quiet", {}, "Each point has its source. The links open at the right place when the browser allows it.") : null,
       h("ol.track", { style: { "--c": l.color, "--on": l.ink } }, lesson.learn.map((x, i) => h("li", {}, h("strong", {}, x), taught(s, i))))),
-    h("section", {}, h("h3", {}, "Example: ", lesson.example.title), h("p", {}, lesson.example.text), lesson.example.code ? h("pre", { tabindex: 0 }, h("code", {}, lesson.example.code)) : null),
-    h("section.pitfall", {}, h("h3", {}, "Common mistake"), h("p", {}, lesson.pitfall)),
-    h("section", {}, h("h3", {}, "You know it when you can"), h("ul.check", {}, lesson.check.map((x) => h("li", {}, x)))),
+    ...lessonParts(lesson),
     main.length ? h("section", {}, h("h3", {}, "Learn it from"), h("ul.resources", {}, main.map((r) => resource(r, l)))) : null,
     more.length ? h("section.more", {}, h("h3", {}, "Read more"), h("p.quiet", {}, "To go further once the points above are clear."), h("ul.resources", {}, more.map((r) => resource(r, l)))) : null,
     app.profile() ? proof(app, s) : null,
@@ -36,8 +45,7 @@ function marks(app, s) {
   if (!app.profile()) return null; // the general map belongs to nobody
   const is = app.status(s.id), mark = app.mark(s.id);
   if (is === "proven") return h("p.gold", {}, h("i", { "aria-hidden": "true" }), h("span", {}, h("strong", {}, "Proven. "), mark.from === "tremplin" ? "Validated in Tremplin." : "Your project passed its review."));
-  const button = (status, label) => h("button", { class: `mark-${status}`, id: `mark-${status}`, "aria-pressed": String(is === status), onclick: () => app.setStatus(s.id, is === status ? "unmarked" : status) }, h("i", { "aria-hidden": "true" }), label);
-  return h("div.marks", { role: "group", "aria-label": "Do you know this skill?" }, button("known", "I know it"), button("learning", "I don't know it yet"));
+  return markButtons(is, (status) => app.setStatus(s.id, status));
 }
 function movement(app, s) {
   const t = app.trend(s), line = spark(s.trend?.history);
@@ -113,7 +121,7 @@ function proof(app, s) {
 function course(app, s) {
   const d = draft(app, `course ${s.id}`);
   return h("section", {}, h("h3", {}, "Learn it in Tremplin"), h("p", {}, "This station as a one-week course: its sources, a practice task, the mini-project and a quiz. It arrives as a draft that you approve there."),
-    d.sent ? h("p.quiet", {}, "Sent. The draft waits in Tremplin.") : app.state.apps.tremplin ? h("button.go", { id: "course", onclick: async (e) => { e.target.disabled = true; if (await app.act("/api/tremplin/course", { id: s.id }, "The course waits in Tremplin.")) d.sent = true; e.target.disabled = false; if (app.panel === "skill") app.render(); } }, "Create the course")
+    d.sent ? h("p.quiet", {}, "Sent. The draft waits in Tremplin.") : app.state.apps.tremplin ? h("button.go", { id: "course", onclick: async (e) => { e.target.disabled = true; if (await app.act("/api/tremplin/course", { id: s.id }, "The course waits in Tremplin.")) d.sent = true; e.target.disabled = false; app.render(); } }, "Create the course")
       : askAssistant(app, `Make a Tremplin course for the station "${s.name}": call course_for_skill, pass its goal to learning_write_goal, then its program to program_write_program.`));
 }
 

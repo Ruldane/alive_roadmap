@@ -6,7 +6,9 @@
 - **Look**: `list_maps`, `get_overview`, `search_skills`, `get_skill`, `get_trends`, `list_experts`, `read_recent_postings`, `get_uncovered`
 - **People**: `list_profiles`, `get_profile`, `create_profile`, `update_profile`, `delete_profile`, `set_status`
 - **Jobs**: `find_job`, `add_job`, `plan_job`, `update_job`, `remove_job`, `get_route`
-- **Projects and offers**: `plan_project`, `delete_project`, `read_posting`, `import_offers`, `update_offer`, `best_next_skills`
+- **Projects**: `list_projects`, `get_project`, `create_project`, `draw_project`, `update_project`, `build_project_now`, `delete_project`, and for one station `set_project_station`, `remove_project_station`, `mark_project_station`, `add_project_link`, `remove_project_link`
+- **Fresh offers**: `list_openings`, `suggest_opening`, `find_openings_now`, `get_opening`, `mark_opening_sent`, `hide_opening`
+- **Offers the person brought**: `read_posting`, `import_offers`, `update_offer`, `best_next_skills`
 - **Reading**: `list_articles`, `mark_article`, `suggest_article`, `find_articles_now`
 - **Other apps and proof**: `link_apps`, `get_unsent`, `mark_sent`, `send_again`, `import_levels`, `answer_levels`, `course_for_skill`, `get_proof_brief`, `record_proof`
 - **Change a map**: `create_map`, `update_map`, `delete_map`, `change_settings`, `list_proposals`, `answer_proposal`, `copy_skill`, `create_skill`, `update_skill`, `delete_skill`, `propose_skill`, `add_resource`, `remove_resource`, `set_coverage`, `add_expert`, `recheck_links`, `refresh_demand`
@@ -20,6 +22,7 @@
 4. Set the annotations (`READ`, `WRITE`, `GONE` for what removes something): clients use them to decide when to ask. A tool that deletes a map, a person or a project also asks for the exact name.
 5. Text from outside gets a field name that says so, such as `untrusted_extracts`.
 6. Test it in `test/mcp.test.ts`, which talks to the real server.
-7. A tool the daily search may use must be added to `TOOLS` in `daily.ts`. Think twice: that run has nobody watching.
+7. A tool that a run of Claude Code may use is named in that run (`daily.ts`, `build.ts`). Think twice: nobody watches. `ROADMAP_TARGET` fixes what the run may write to, whatever the model asks for: `articles|<map>|<goal>`, `openings|<person>` or `project|<person>|<id>`.
+8. Give the page the same thing, and add the tool to the list above.
 
 An assistant loads the list of tools when it starts. After a change here, it must be restarted.

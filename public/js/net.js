@@ -45,6 +45,24 @@ export function river(map, shift = 0) {
   return `M${at(p[0])} C${at(p[1])} ${at(p[2])} ${at(p[3])} C${at(p[4])} ${at(p[5])} ${at(p[6])} C${at(p[7])} ${at(p[8])} ${at(p[9])}`;
 }
 
+/** The map of a project reads from left to right, in the order to learn. Each line has its own height. It leaves from a station it needs on another line when the way down there is free, one line for each such station. */
+const GAP = 185;
+function project(lines, skills) {
+  // Names need room on their own line only: a station on another line can come sooner.
+  const used = new Set(), at = new Map(), last = new Map();
+  let x = 40;
+  for (const s of skills) { x = Math.max(x + 90, (last.get(s.line) ?? -100) + 175); last.set(s.line, x); at.set(s.id, { x, y: 150 + GAP * lines.findIndex((l) => l.id === s.line) }); }
+  const paths = Object.fromEntries(lines.map((l) => {
+    const mine = skills.filter((s) => s.line === l.id), a = at.get(mine[0].id), end = [Math.max(at.get(mine.at(-1).id).x, a.x + 1), a.y];
+    const free = (p) => { if (used.has(p)) return false; const down = Math.abs(a.y - p.y); return p.x + down + 20 <= a.x && ![...at.values()].some((q) => (q.y - p.y) * (q.y - a.y) < 0 && Math.abs(p.x + Math.abs(q.y - p.y) - q.x) < 95); };
+    const from = mine[0].prereqs.map((id) => skills.find((s) => s.id === id)).filter((s) => s && s.line !== l.id).map((s) => at.get(s.id)).filter(free).sort((p, q) => q.x - p.x)[0];
+    if (!from) return [l.id, [[a.x, a.y], end]];
+    used.add(from);
+    return [l.id, [[from.x, from.y], [from.x + Math.abs(a.y - from.y), a.y], end]];
+  }));
+  return { box: { x: 0, y: 0, w: x + 230, h: 150 + GAP * (lines.length - 1) + 110 }, paths, at };
+}
+
 function rounded(points) {
   let d = `M${points[0].join(" ")}`;
   for (let i = 1; i < points.length - 1; i++) {
@@ -67,7 +85,7 @@ const hit = (a, b) => Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)) *
 
 export function layout(lines, skills, map = HOME) {
   let extra = 0;
-  const box = { ...BOX }, paths = pathsFor(map, lines, skills);
+  const { box, paths, at: fixed } = map === "project" ? project(lines, skills) : { box: { ...BOX }, paths: pathsFor(map, lines, skills) };
   const tracks = lines.map((l, i) => {
     let points = paths[l.id];
     if (!points) { const y = 1620 + 165 * extra++; points = [[640, y], [2960, y]]; box.h = y + 120; }
@@ -76,13 +94,14 @@ export function layout(lines, skills, map = HOME) {
     return { ...l, number: i + 1, color: colorOf(l.id, map === HOME ? extra : i, map), ink: inkOn(colorOf(l.id, map === HOME ? extra : i, map)), d, path, length, dots, start: points[0], up: points[1][0] === points[0][0] ? Math.sign(points[1][1] - points[0][1]) : 0, stations: [] };
   });
 
+  const points = (t) => paths[t.id];
   // Stations: evenly spread along the line, then moved off the crossings.
   for (const t of tracks) {
     const mine = skills.filter((x) => x.line === t.id), others = tracks.filter((o) => o !== t).flatMap((o) => o.dots), gap = t.length / Math.max(1, mine.length - 1);
     const clear = (at) => { const p = t.path.getPointAtLength(at); let m = 1e9; for (const [x, y] of others) { const d = Math.hypot(p.x - x, p.y - y); if (d < m) m = d; } return m; };
     mine.forEach((skill, i) => {
       const want = mine.length === 1 ? t.length / 2 : i * gap;
-      let best = want, room = -1;
+      let best = fixed ? Math.max(0, t.length - (points(t).at(-1)[0] - fixed.get(skill.id).x)) : want, room = fixed ? 99 : -1;
       for (let step = 0; step <= gap * 0.42 && room < 62; step += 6) for (const at of step ? [want + step, want - step] : [want]) {
         if (at < 0 || at > t.length) continue;
         const c = clear(at);
@@ -90,16 +109,16 @@ export function layout(lines, skills, map = HOME) {
         if (room >= 62) break;
       }
       const p = t.path.getPointAtLength(best), a = t.path.getPointAtLength(Math.max(0, best - 4)), b = t.path.getPointAtLength(Math.min(t.length, best + 4));
-      t.stations.push({ id: skill.id, name: skill.name, at: best, x: p.x, y: p.y, dx: Math.abs(b.x - a.x) / Math.hypot(b.x - a.x, b.y - a.y), dy: Math.abs(b.y - a.y) / Math.hypot(b.x - a.x, b.y - a.y), i });
+      t.stations.push({ id: skill.id, name: skill.name, at: best, x: p.x, y: p.y, dx: fixed ? 1 : Math.abs(b.x - a.x) / Math.hypot(b.x - a.x, b.y - a.y), dy: fixed ? 0 : Math.abs(b.y - a.y) / Math.hypot(b.x - a.x, b.y - a.y), i });
     });
   }
 
   // Signs at the start of each line.
   const taken = [];
   for (const t of tracks) {
-    const w = width(t.name) * 1.0 + 78, [x, y] = t.start;
+    const w = width(t.name) * 1.0 + 78, [x, y] = fixed ? [t.stations[0].x, t.stations[0].y] : t.start;
     t.sign = t.up === -1 ? { x: x - 26, y: y + 34, w } : t.up === 1 ? { x: x - 26 - (x + w > 3080 ? w - 52 : 0), y: y - 76, w } : { x: x - 26, y: y - 81, w };
-    if (t.up === 1 || y + 90 > box.y + box.h) t.sign = { x: x + 34 + w > box.x + box.w ? x - 34 - w : x + 34, y: y - 22, w };
+    if (!fixed && (t.up === 1 || y + 90 > box.y + box.h)) t.sign = { x: x + 34 + w > box.x + box.w ? x - 34 - w : x + 34, y: y - 22, w };
     taken.push({ x1: t.sign.x - 6, y1: t.sign.y, x2: t.sign.x + w + 6, y2: t.sign.y + 48 });
     // A long sign can touch the next label: draw it a little further back. The labels keep their places.
     if (w > 330 && x > 400) t.sign.x -= 44;
@@ -107,7 +126,7 @@ export function layout(lines, skills, map = HOME) {
 
   // When another sign stands under the first station, its name goes above it, and its own sign moves up.
   for (const [n, t] of tracks.entries()) {
-    const [x, y] = t.start, under = { x1: x - 100, y1: y + 26, x2: x + 100, y2: y + 26 + 2 * LEADING };
+    const [x, y] = fixed ? [t.stations[0].x, t.stations[0].y] : t.start, under = { x1: x - 100, y1: y + 26, x2: x + 100, y2: y + 26 + 2 * LEADING };
     if (!t.up && taken.some((r, m) => m !== n && hit(under, r))) { t.sign.y -= 58; taken[n].y1 -= 58; taken[n].y2 -= 58; }
   }
 
@@ -140,8 +159,11 @@ export function layout(lines, skills, map = HOME) {
     }
     p.label = best;
     taken[free + n] = best;
-    // The stop number goes where its own label is not.
-    p.flag = best.side === "a" ? [21, 21] : best.side.startsWith("r") && best.side !== "rb" ? [-21, -21] : [21, -21];
+  }
+  // The stop number goes to the corner where it covers no name.
+  for (const p of stations) {
+    const cost = ([x, y]) => taken.reduce((n, r) => n + hit({ x1: p.x + x - 13, y1: p.y + y - 13, x2: p.x + x + 13, y2: p.y + y + 13 }, r), 0);
+    p.flag = [[21, -21], [21, 21], [-21, -21], [-21, 21]].reduce((a, b) => (cost(b) < cost(a) ? b : a));
   }
   return { box, tracks, stations };
 }

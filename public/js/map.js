@@ -1,4 +1,4 @@
-import { $, h, s } from "./dom.js";
+import { $, h, icon, s } from "./dom.js";
 import { FONT, layout, LEADING, river as bank } from "./net.js";
 
 const svg = $("#net"), world = s("g", { class: "world" }), calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,7 +62,7 @@ export function draw(state) {
   plan = layout(state.lines, state.skills, map);
   el.station.clear(); el.route.clear(); el.track.clear();
   const words = map === "ai" ? [["31%", "Building products, north bank"], ["53%", "Running systems and models, south bank"]] : [];
-  const river = s("g", { class: "river", "aria-hidden": true }, s("path", { d: bank(map) }), s("path", { id: "bank", d: bank(map, 8), class: "bank" }),
+  const river = s("g", { class: "river", "aria-hidden": true }, map === "project" ? null : [s("path", { d: bank(map) }), s("path", { id: "bank", d: bank(map, 8), class: "bank" })],
     words.map(([startOffset, textContent]) => s("text", {}, Object.assign(s("textPath", { href: "#bank", startOffset }), { textContent }))));
   const tracks = s("g", { class: "tracks" }), lit = s("g", { class: "lit" }), needs = s("g", { class: "needs", id: "needs" }), signs = s("g", { class: "signs" }), stops = s("g", { class: "stops" });
   for (const t of plan.tracks) {
@@ -88,7 +88,7 @@ export function draw(state) {
 }
 
 /** Colours the map for the chosen job, line, posting or route. `lit` is null when everything is lit. */
-export function paint(state, { lit, share, selected, route, onlyLine, status, has, trend, personal }) {
+export function paint(state, { lit, share, selected, route, onlyLine, status, has, trend, personal, asked }) {
   const byId = new Map(state.skills.map((x) => [x.id, x])), on = (id) => (!lit || lit.has(id)) && (!onlyLine || byId.get(id)?.line === onlyLine);
   svg.classList.toggle("filtered", !!lit || !!onlyLine);
   const numbers = new Map((route ?? []).map((r, i) => [r, i + 1])), next = (route ?? []).find((id) => !has(id));
@@ -98,7 +98,7 @@ export function paint(state, { lit, share, selected, route, onlyLine, status, ha
     const is = status(id), way = trend(k)?.moved, size = 0.8 + Math.min(1, Math.sqrt((share(k) ?? 0) / 0.6)) * 0.62;
     g.setAttribute("class", ["stop", is, way ? `moved ${way}` : "", on(id) ? "" : "dim", id === selected ? "here" : "", numbers.has(id) ? "planned" : "", id === next ? "next" : ""].filter(Boolean).join(" "));
     g.style.setProperty("--size", size.toFixed(3));
-    g.setAttribute("aria-label", `${k.name}. ${personal ? { proven: "Proven. ", known: "Known. ", learning: "To learn. ", unmarked: "Not marked. " }[is] : ""}${way ? `Asked for ${way === "up" ? "more" : "less"} than before. ` : ""}Asked for in ${Math.round((share(k) ?? 0) * 100)}% of postings.${numbers.has(id) ? ` Stop ${numbers.get(id)} of your route.` : ""}`);
+    g.setAttribute("aria-label", `${k.name}. ${personal ? { proven: "Proven. ", known: "Known. ", learning: "To learn. ", unmarked: "Not marked. " }[is] : ""}${way ? `Asked for ${way === "up" ? "more" : "less"} than before. ` : ""}${asked ? `Asked for in ${Math.round((share(k) ?? 0) * 100)}% of postings.` : ""}${numbers.has(id) ? ` Stop ${numbers.get(id)} of your route.` : ""}`);
     g.querySelector(".flag text").textContent = numbers.get(id) ?? "";
   }
   for (const [id, { line, glow, t }] of el.track) {
@@ -152,5 +152,6 @@ svg.addEventListener("wheel", (e) => {
 svg.addEventListener("click", (e) => { if (moved) return; onPick(e.target.closest(".stop")?.dataset.id ?? null); });
 svg.addEventListener("keydown", (e) => { const id = e.target.closest?.(".stop")?.dataset.id; if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onPick(id); } });
 svg.addEventListener("focusin", (e) => { const id = e.target.closest?.(".stop")?.dataset.id, p = id && el.station.get(id)?.p; if (!p || !e.target.matches(":focus-visible")) return; const r = svg.getBoundingClientRect(), x = p.x * view.k + view.x, y = p.y * view.k + view.y; if (x < 60 || y < 60 || x > r.width - 60 || y > r.height - 60) show(id); });
-document.querySelector(".zoom").addEventListener("click", (e) => { const z = e.target.dataset?.zoom; if (z === "fit") fit(); else if (z) zoom(z === "in" ? 1.4 : 1 / 1.4, undefined, undefined, 220); });
+$(".zoom").append(h("button", { "data-zoom": "out", "aria-label": "Zoom out" }, icon("minus")), h("button", { "data-zoom": "in", "aria-label": "Zoom in" }, icon("plus")), h("button", { "data-zoom": "fit", "aria-label": "See the whole map" }, icon("corners-out")));
+$(".zoom").addEventListener("click", (e) => { const z = e.target.closest("[data-zoom]")?.dataset.zoom; if (z === "fit") fit(); else if (z) zoom(z === "in" ? 1.4 : 1 / 1.4, undefined, undefined, 220); });
 new ResizeObserver(() => { if (plan && !touched) fit(0); }).observe(svg);

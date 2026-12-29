@@ -20,6 +20,11 @@ export const roadmap = {
   lines: [{ id: "base", name: "Base", about: "The ground." }, { id: "agents", name: "Agents", about: "Loops." }],
   skills: [skill("python", "Python", "base", ["python"]), skill("rag", "RAG", "agents", ["=RAG", "retrieval augmented"], ["python"], 2), skill("evals", "Evals", "agents", ["evals", "evaluat*"], ["rag"], 2)],
 };
+/** The map of a small project: one station of the AI map, two of its own. */
+export const drawing = (over = {}) => ({ summary: "First listen, then answer.", lines: [{ id: "talk", name: "Talk" }, { id: "know", name: "Know" }], stations: [
+  { name: "Answer", line: "know", needs: ["Greet", "rag"], hours: 6, why: "To be right.", lesson: ownLesson }, { name: "RAG", line: "know", hours: 5, why: "To search.", from: "ai/rag" }, { name: "Greet", line: "talk", hours: 2, why: "To start.", lesson: ownLesson },
+], ...over });
+const { why: _, ...ownLesson } = lesson();
 export const experts = [
   { id: "ada", name: "Ada", why: "Wrote the reference book.", sites: ["ada.dev"], youtube: ["AdaTeaches"], udemy: "Ada L." },
   { id: "bob", name: "Bob", why: "Made the tool.", sites: ["bob.github.io/book"], youtube: [] },

@@ -5,14 +5,17 @@ import { fileURLToPath } from "node:url";
 import { Claude, ModelError, type Model } from "./claude.ts";
 import { acceptProposal, answer, dismissProposal, explain, firstRoute, followJob, keepOffer, planRoute, quiz, readPosting, scout, startRoadmap, WAYS, type Turn, type Way } from "./coach.ts";
 import { Articles } from "./articles.ts";
-import { findArticles, log, ownerOf, sum, targets } from "./daily.ts";
+import { build } from "./build.ts";
+import { runClaude, type Runner } from "./claudecode.ts";
+import { findArticles, findOpenings, log, ownerOf, projectTargets, sum, targets } from "./daily.ts";
 import { databaseUrl, Postgres, startDatabase } from "./db.ts";
-import { answerWaiting, APP_NAMES, courseFor, dropOffer, levelsFrom, neighboursFrom, offersFrom, sendCourse, sendProof, takeLevels, takeOffers, type App, type Neighbours } from "./links.ts";
+import { answerWaiting, APP_NAMES, courseFor, dropOffer, levelsFrom, neighboursFrom, offersFrom, sendCourse, sendOpening, sendProof, takeLevels, takeOffers, type App, type Neighbours } from "./links.ts";
 import type { readAllBoards } from "./jobs.ts";
 import { AI_MAP } from "./maps.ts";
+import { forApps, openingGoal, Openings, SOURCES, wants, type Sources } from "./openings.ts";
 import { People } from "./people.ts";
 import { nextBest, type Profile } from "./profiles.ts";
-import { planProject } from "./projects.ts";
+import { Projects, PROJECTS } from "./projects.ts";
 import { briefFor, readRepo, reviewRepo, type ReadRepo } from "./proof.ts";
 import { MAX_AGE_MONTHS, today } from "./rules.ts";
 import { Atlas, RoadmapError, type Store } from "./store.ts";
@@ -38,8 +41,8 @@ async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> 
   try { const v = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); return v && typeof v === "object" ? v : {}; } catch { throw new RoadmapError("Bad request."); }
 }
 
-type Deps = { atlas: Atlas; search?: typeof findArticles; model: Model; hasKey: boolean; cap: number; readBoards?: typeof readAllBoards; neighbours?: Neighbours; repo?: ReadRepo; weekly?: boolean };
-export function createApp({ atlas, search = findArticles, model, hasKey, cap, readBoards, neighbours = neighboursFrom({}), repo = readRepo, weekly = false }: Deps): Server {
+type Deps = { atlas: Atlas; search?: typeof findArticles; model: Model; hasKey: boolean; cap: number; readBoards?: typeof readAllBoards; neighbours?: Neighbours; repo?: ReadRepo; weekly?: boolean; runner?: Runner; sources?: Sources };
+export function createApp({ atlas, search = findArticles, model, hasKey, cap, readBoards, neighbours = neighboursFrom({}), repo = readRepo, weekly = false, runner = runClaude, sources = SOURCES }: Deps): Server {
   const listeners = new Set<ServerResponse>();
   const tell = (event: object) => { for (const res of listeners) res.write(`data: ${JSON.stringify(event)}\n\n`); };
   let refreshing: { step: string; done: number; total: number } | null = null;
@@ -57,27 +60,29 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
     watchers.push(w);
   });
   atlas.all();
-  const articles = new Articles(atlas.people.db);
+  const articles = new Articles(atlas.people.db), projects = new Projects(atlas), openings = new Openings(atlas.people.db, sources), sending = new Set<number>();
   void atlas.people.db.listen((what) => tell({ type: "changed", map: what }));
 
   /** Without the database the general map still works, and the page says what to do. */
   async function personal(store: Store) {
     try {
-      const { skills } = store.roadmap(), [people, all] = await Promise.all([atlas.people.list(), store.profiles()]);
-      return { people, database: null, profiles: all.map((x: Profile) => ({ ...x, best: nextBest(x, skills).slice(0, 12), unsent: [...new Set([...unsent(store, x, "tremplin"), ...unsent(store, x, "resume")].map((s) => s.name))], unanswered: unanswered(store, x).map((s) => s.id), jobs: store.roles(x).map((r) => ({
+      const { skills } = store.roadmap(), [people, everywhere] = await Promise.all([atlas.people.list(), Promise.all(atlas.all().map(async (s) => [s, await s.profiles()] as const))]), all = everywhere.find(([s]) => s === store)?.[1] ?? [];
+      // The jobs of a person on every map, for the list at the left: their name, and how far they are.
+      const roadmaps = (id: string) => everywhere.flatMap(([s, list]) => { const x = list.find((p) => p.id === id); return x ? [{ map: s.info().id, field: s.info().name, offers: x.offers.length, jobs: s.roles(x).map((r) => { const stops = x.jobs.find((j) => j.id === r.id)?.route?.stops ?? []; return { id: r.id, name: r.name, all: stops.length, known: stops.filter((k) => ["known", "proven"].includes(x.status[k.skill]?.is ?? "")).length }; }) }] : []; });
+      return { people: people.map((p) => ({ ...p, roadmaps: roadmaps(p.id) })), database: null, profiles: all.map((x: Profile) => ({ ...x, best: nextBest(x, skills).slice(0, 12), unsent: [...new Set([...unsent(store, x, "tremplin"), ...unsent(store, x, "resume")].map((s) => s.name))], unanswered: unanswered(store, x).map((s) => s.id), jobs: store.roles(x).map((r) => ({
         ...x.jobs.find((j) => j.id === r.id), name: r.name, also: r.also, own: r.own, postings: r.list.length, companies: r.companies, examples: [...new Set(r.list.map((p) => p.title))].slice(0, 4),
         ...(r.own ? { shares: Object.fromEntries(skills.map((s) => [s.id, store.share(r, s.id)])) } : {}) })) })) };
     } catch (e) { if (!(e instanceof RoadmapError)) throw e; return { people: [], profiles: [], database: e.message }; }
   }
   async function state(store: Store) {
-    const mine = await personal(store), { lines, skills } = store.roadmap(), p = store.postings(), experts = new Map(store.experts().map((e) => [e.id, e])), { counts, trends } = store.market(), { weekly, scout, daily } = store.settings(), info = store.info();
+    const mine = await personal(store), { lines, skills } = store.roadmap(), p = store.postings(), experts = new Map(store.experts().map((e) => [e.id, e])), { counts, trends } = store.market(), { weekly, scout, daily, offers } = store.settings(), info = store.info();
     return {
-      map: { id: info.id, name: info.name, about: info.about }, maps: atlas.all().map((s) => ({ id: s.info().id, name: s.info().name, skills: s.roadmap().skills.length })),
+      map: { id: info.id, name: info.name, about: info.about }, maps: atlas.all().map((s) => { const { id, name, about, jobs } = s.info(), list = s.postings().list; return { id, name, about, skills: s.roadmap().skills.length, jobs: jobs.map((j) => ({ id: j.id, name: j.name, postings: list.filter((x) => x.roles.includes(j.id)).length })) }; }),
       lines, roles: info.jobs.map(({ id, name, also }) => ({ id, name, also, postings: p.list.filter((x) => x.roles.includes(id)).length })),
       skills: skills.map((s) => ({ ...s, demand: store.demand(s.id) ?? null, trend: trends.get(s.id) ?? null,
         resources: s.resources.map((r) => ({ ...r, by: experts.get(r.expert)?.name ?? r.author ?? "", standing: experts.get(r.expert)?.why ?? "" })) })),
       postings: { count: p.list.length, companies: new Set(p.list.map((x) => x.company)).size, collected: p.collected, since: p.since, failed: p.failed },
-      market: { counts, next: nextUpdate(store), weekly, scout, daily }, ...mine,
+      market: { counts, next: nextUpdate(store), weekly, scout, daily, offers }, ...mine,
       apps: { tremplin: neighbours.tremplin.ready, resume: neighbours.resume.ready, relayed, ...inStep },
       stale: !p.collected || Date.parse(today()) - Date.parse(p.collected) > STALE_DAYS * 86_400_000, maxAge: MAX_AGE_MONTHS,
       proposals: store.proposals().filter((x) => !x.dismissed), refreshing, ai: { ready: hasKey, spent: model.spent, cap },
@@ -105,7 +110,10 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
     // A computer that slept can bring the next hour while the last search is still open.
     if (searching) return;
     searching = true;
-    void search(atlas.all(), articles).then((all) => { for (const r of all) log(atlas.root, sum(r)); }, (e) => { if (!(e instanceof RoadmapError)) console.error("[articles]", (e as Error).name); }).finally(() => { searching = false; }); };
+    void (async () => {
+      for (const r of await search(atlas.all(), articles, { projects })) log(atlas.root, sum(r));
+      for (const r of await findOpenings(projects, openings, articles, { run: runner })) log(atlas.root, `${r.label}: ${r.found} fresh offers today.${r.problem ? ` ${r.problem}` : ""}`);
+    })().catch((e) => { if (!(e instanceof RoadmapError)) console.error("[daily]", (e as Error).name); }).finally(() => { searching = false; }); };
   // The three apps in step: every five minutes, and a minute after the last mark, so that a few clicks in a row make one round.
   // Through Claude Code each message costs a run, so the rounds are rarer.
   const relayed = !!(neighbours.tremplin.relayed || neighbours.resume.relayed), EVERY = relayed ? 3 * 3_600_000 : 300_000, OFFERS = relayed ? 12 * 3_600_000 : 30 * 60_000;
@@ -150,12 +158,20 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
     if (!post) {
       const store = path.startsWith("/api/") && path !== "/api/events" ? atlas.get(searchParams.get("map") ?? AI_MAP.id) : atlas.get();
       if (path === "/api/state") return json(res, 200, await state(store));
+      // Projects and fresh offers belong to a person, and to no map.
+      if (path === "/api/projects") return json(res, 200, await projects.views((await atlas.people.find(searchParams.get("profile") || "?")).id));
+      if (path === "/api/openings") {
+        const { id } = await atlas.people.find(searchParams.get("profile") || "?"), jobs = await wants(atlas, projects, id), seen = new Map((await Promise.all([...new Set(jobs.map((w) => w.map))].map(async (m) => (await articles.searches(m)).map((x) => [`${m}|${x.goal}`, x] as const)))).flat());
+        return json(res, 200, { list: await openings.list(id), sending: [...sending], jobs: jobs.map((w) => ({ map: w.map, job: w.job, name: w.name, search: seen.get(`${w.map}|${openingGoal(id, w.job)}`) ?? null })) });
+      }
       if (path === "/api/articles") {
         const person = searchParams.get("profile") || undefined, goals = searchParams.getAll("goal").slice(0, 40), mine = (g: string) => !ownerOf(g) || ownerOf(g) === person;
         // A project, or a job somebody added, is private: its list opens only with that profile.
         if (!goals.every(mine)) return json(res, 403, { message: "This list belongs to another profile." });
-        const id = store.info().id, [list, searches, all] = await Promise.all([articles.list(id, { person, goals }), articles.searches(id), targets(store)]);
-        return json(res, 200, { list, searches: searches.filter((s) => (goals.length ? goals.includes(s.goal) : !ownerOf(s.goal))), goals: all.filter((t) => mine(t.goal)).map(({ goal, label }) => ({ goal, label })) });
+        const own = goals.length > 0 && goals.every((g) => g.startsWith("project:")), id = own ? PROJECTS : store.info().id, [list, searches, all] = await Promise.all([articles.list(id, { person, goals }), articles.searches(id), own ? projectTargets(projects) : targets(store)]);
+        // The stations an article teaches, by their names: the page may have another map open.
+        const names = new Map(own ? (await projects.list(person)).flatMap((p) => p.stations.map((s) => [s.id, s.name] as const)) : store.roadmap().skills.map((s) => [s.id, s.name] as const));
+        return json(res, 200, { list: list.map((a) => ({ ...a, map: id, teaches: a.skills.flatMap((s) => (names.has(s) ? [{ id: s, name: names.get(s) }] : [])) })), searches: searches.filter((s) => (goals.length ? goals.includes(s.goal) : !ownerOf(s.goal))), goals: all.filter((t) => mine(t.goal)).map(({ goal, label }) => ({ goal, label })) });
       }
       const m = path.match(/^\/api\/skills\/([a-z0-9-]+)\/postings$/);
       if (m) {
@@ -180,7 +196,8 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
     const body = await readBody(req), stop = new AbortController();
     res.on("close", () => { if (!res.writableFinished) stop.abort(); });
     // The page says which map and which profile each request is for: nothing here remembers a "current" one.
-    const store = atlas.get(str(body.map) || AI_MAP.id), field = store.info().name, who = async () => { if (!body.profile) throw new RoadmapError("Open a profile first: the general map holds no personal marks."); return (await store.profile(str(body.profile))).id; };
+    const store = atlas.get(str(body.map) === PROJECTS ? AI_MAP.id : str(body.map) || AI_MAP.id), field = store.info().name, who = async () => { if (!body.profile) throw new RoadmapError("Open a profile first: the general map holds no personal marks."); return (await store.profile(str(body.profile))).id; };
+    const human = async () => (await atlas.people.find(str(body.profile) || "?")).id;
     const app = (id: App) => { if (!neighbours[id].ready) throw new RoadmapError(`${APP_NAMES[id]} is not connected. Put its token in the .env file, then restart the app.`); return neighbours[id]; };
     const signal = stop.signal, need = () => { if (!hasKey) throw new ModelError("key"); };
     const stream = async (run: (onText: (t: string) => void) => Promise<string>) => {
@@ -211,15 +228,46 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
       case "/api/job/edit": { const id = await who(), aim = await atlas.editJob(store.info().id, id, str(body.id), { job: body.name }); await firstRoute(store, id, aim.id); return json(res, 200, { id: aim.id }); }
       case "/api/job/remove": await store.removeJob(await who(), str(body.id)); return json(res, 200, {});
       // Projects
-      case "/api/project": return json(res, 200, await planProject(hasKey && body.ai !== false ? model : null, store, await who(), { name: body.name, description: body.description, hoursPerWeek: body.hoursPerWeek }, { id: str(body.id) || undefined, signal }));
-      case "/api/project/delete": await store.changeProfile(await who(), (p) => { p.projects = p.projects.filter((x) => x.id !== body.id); }); return json(res, 200, {});
+      case "/api/project/new": {
+        // Somebody who has no profile yet gives a name with their first project.
+        const person = body.profile ? await human() : (await atlas.people.create(str(body.person, 40).trim() || "Me")).id, p = await projects.create(person, { description: body.description, ...(body.name ? { name: body.name } : {}), ...(body.hoursPerWeek ? { hoursPerWeek: body.hoursPerWeek } : {}) });
+        await build(projects, person, p.id, { model: hasKey ? model : null, run: runner });
+        return json(res, 200, { profile: person, id: p.id });
+      }
+      case "/api/project/build": await build(projects, await human(), str(body.id), { model: hasKey ? model : null, run: runner, ...(body.station ? { station: str(body.station) } : {}) }); return json(res, 202, {});
+      case "/api/project/edit": await projects.edit(await human(), str(body.id), body.changes); return json(res, 200, {});
+      case "/api/project/delete": { const id = await human(), p = await projects.get(id, str(body.id)); await projects.remove(id, p.id, p.name); return json(res, 200, {}); }
+      case "/api/project/status": { const status = await projects.mark(await human(), str(body.id), str(body.station), body.status); afterMark(); return json(res, 200, { status }); }
+      case "/api/project/station/remove": await projects.removeStation(await human(), str(body.id), str(body.station)); return json(res, 200, {});
+      case "/api/project/link": return json(res, 200, await projects.link(await human(), str(body.id), str(body.station), { url: str(body.url, 500), note: str(body.note) }, "you"));
+      case "/api/project/unlink": await projects.unlink(await human(), str(body.id), str(body.station), str(body.url, 600)); return json(res, 200, {});
+      // Fresh offers
+      case "/api/openings/find": {
+        const person = await human(), at = { map: str(body.map) || undefined, job: str(body.job) || undefined };
+        if (!(await wants(atlas, projects, person)).some((w) => (!at.map || w.map === at.map) && (!at.job || w.job === at.job))) throw new RoadmapError("Add a job first: offers are looked for job by job.");
+        void findOpenings(projects, openings, articles, { run: runner, again: true, person, ...at }).catch((e) => { if (!(e instanceof RoadmapError)) console.error("[openings]", (e as Error).name); });
+        return json(res, 202, {});
+      }
+      case "/api/opening/hide": await openings.hide(await human(), Number(body.id)); return json(res, 200, {});
+      case "/api/opening/send": {
+        const person = await human(), o = await openings.get(person, Number(body.id)), done: Record<string, string> = {}, x = forApps(o);
+        if (sending.has(o.id)) throw new RoadmapError("This offer is already on its way.");
+        sending.add(o.id);
+        try {
+          for (const id of ["tremplin", "resume"] as const) {
+            if (o.sent[id]) continue;
+            try { await sendOpening(id, app(id), x); await openings.sent(person, o.id, id); } catch (e) { if (!(e instanceof RoadmapError)) throw e; done[id] = e.message; }
+          }
+        } finally { sending.delete(o.id); }
+        return json(res, 200, { problems: done });
+      }
       // Articles
       case "/api/article/read": await articles.mark((await atlas.people.find(str(body.profile) || "?")).id, Number(body.id), body.read === true); return json(res, 200, {});
       case "/api/articles/find": {
         const asked = Array.isArray(body.goals) ? body.goals.filter((g): g is string => typeof g === "string").slice(0, 40) : [];
-        const list = (await targets(store)).filter((t) => (asked.length ? asked.includes(t.goal) : true) && (!ownerOf(t.goal) || ownerOf(t.goal) === body.profile)), goal = list.map((t) => t.goal);
+        const stores = asked.length ? atlas.all() : [store], list = [...(await Promise.all(stores.map(targets))).flat(), ...await projectTargets(projects)].filter((t) => (asked.length ? asked.includes(t.goal) : true) && (!ownerOf(t.goal) || ownerOf(t.goal) === body.profile)), goal = list.map((t) => t.goal);
         if (!list.length) throw new RoadmapError("There is nothing to look for yet. Create a profile with a job or a project first.");
-        void search([store], articles, { again: true, goal }).catch((e) => console.error("[articles]", (e as Error).name));
+        void search(stores, articles, { again: true, goal, projects }).catch((e) => console.error("[articles]", (e as Error).name));
         return json(res, 202, {});
       }
       case "/api/status": { const status = await store.setStatus(await who(), str(body.id), body.status); afterMark(); return json(res, 200, { status }); }
@@ -267,7 +315,7 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
       case "/api/proof/review": need(); return json(res, 200, await reviewRepo(store, model, await who(), str(body.id), str(body.repo, 300), repo, (step) => tell({ type: "reviewing", id: body.id, step }), signal));
       // The general map
       case "/api/refresh": quietly(refresh([store])); return json(res, 202, {});
-      case "/api/settings": store.changeSettings({ ...(typeof body.weekly === "boolean" ? { weekly: body.weekly } : {}), ...(typeof body.scout === "boolean" ? { scout: body.scout } : {}), ...(typeof body.daily === "boolean" ? { daily: body.daily } : {}) }); return json(res, 200, {});
+      case "/api/settings": store.changeSettings({ ...(typeof body.weekly === "boolean" ? { weekly: body.weekly } : {}), ...(typeof body.scout === "boolean" ? { scout: body.scout } : {}), ...(typeof body.daily === "boolean" ? { daily: body.daily } : {}), ...(typeof body.offers === "boolean" ? { offers: body.offers } : {}) }); return json(res, 200, {});
       case "/api/explain": {
         need();
         const way = str(body.way) as Way;

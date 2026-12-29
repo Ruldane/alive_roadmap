@@ -3,18 +3,23 @@ import { request } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test, type TestContext } from "node:test";
 import { createApp } from "../src/server.ts";
-import { Atlas } from "../src/store.ts";
+import { Atlas, RoadmapError } from "../src/store.ts";
 import { People } from "../src/people.ts";
-import { deadDb, FakeModel, posting, postings, tempDir, tempStore, testDb } from "./helpers.ts";
+import type { Runner } from "../src/claudecode.ts";
+import type { Neighbours } from "../src/links.ts";
+import { type Raw, type Sources } from "../src/openings.ts";
+import { Projects } from "../src/projects.ts";
+import { deadDb, drawing, FakeModel, posting, postings, tempDir, tempStore, testDb } from "./helpers.ts";
 
-async function open(t: TestContext, { hasKey = true, answers = [] as unknown[] } = {}) {
+const noOffers: Sources = { read: async () => ({ offers: [], failed: [] }), rates: async () => ({}), page: async () => { throw new Error("no network in a test"); } };
+async function open(t: TestContext, { hasKey = true, answers = [] as unknown[], runner = async () => {}, sources = noOffers, neighbours = undefined as Neighbours | undefined }: { hasKey?: boolean; answers?: unknown[]; runner?: Runner; sources?: Sources; neighbours?: Neighbours } = {}) {
   const root = tempStore(t).dir, atlas = new Atlas(root, { people: new People(testDb()) }), store = atlas.get(), me = (await store.createProfile({ name: "Me", jobs: ["ai-engineer"] })).id, model = new FakeModel(...answers);
-  const app = createApp({ atlas, model, hasKey, cap: 3, readBoards: async () => ({ maps: [postings()], failed: [], boards: 3 }) });
+  const app = createApp({ atlas, model, hasKey, cap: 3, readBoards: async () => ({ maps: [postings()], failed: [], boards: 3 }), runner, sources, neighbours });
   await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
   t.after(() => { app.closeAllConnections(); return new Promise((r) => app.close(r)); });
   const base = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
   const post = (path: string, body: unknown, headers: Record<string, string> = {}) => fetch(base + path, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", origin: base, ...headers } });
-  return { store, model, base, post, me };
+  return { atlas, store, model, base, post, me };
 }
 test("the page and its data are served, and no key ever leaves", async (t) => {
   const { base } = await open(t);
@@ -108,15 +113,39 @@ test("the neighbour apps say what to do when they are not connected", async (t) 
   const { post, me } = await open(t);
   for (const path of ["/api/tremplin/levels", "/api/resume/offers"]) assert.match((await (await post(path, { profile: me })).json()).message, /not connected.*\.env/);
 });
-test("a project and its articles open with their own profile only", async (t) => {
-  const { post, base, me } = await open(t, { hasKey: false }), other = (await (await post("/api/profile/new", { name: "Other" })).json()).id;
-  const project = await (await post("/api/project", { profile: me, name: "Clinic phone", description: "A phone assistant that answers with RAG over the documents of a clinic." })).json();
-  const list = (profile: string) => fetch(`${base}/api/articles?map=ai&profile=${profile}&goal=project:${me}:${project.id}`);
+test("a project is built in the background, and opens with its own profile only", async (t) => {
+  let ran = "";
+  const { atlas, post, base, me } = await open(t, { hasKey: false, runner: async (x) => { ran = x.target; const [, person, id] = x.target.split("|"); await new Projects(atlas).draw(person, id, drawing()); } }), other = (await (await post("/api/profile/new", { name: "Other" })).json()).id;
+  assert.equal((await post("/api/project/new", { profile: me, description: "short" })).status, 400);
+  const { id } = await (await post("/api/project/new", { profile: me, description: "Learn to answer the phone of a clinic." })).json(), projects = async (profile: string) => (await fetch(`${base}/api/projects?profile=${profile}`)).json();
+  for (let n = 0; n < 50 && (await projects(me))[0].work; n++) await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual([ran, (await projects(me))[0].stations.length, await projects(other)], [`project|${me}|${id}`, 3, []]);
+  const goal = `project:${me}:${id}`, list = (profile: string) => fetch(`${base}/api/articles?map=ai&profile=${profile}&goal=${goal}`);
   assert.deepEqual([(await list(me)).status, (await list(other)).status], [200, 403]);
-  const goals = async (profile: string) => (await (await fetch(`${base}/api/articles?profile=${profile}`)).json()).goals.map((g: { label: string }) => g.label);
-  assert.deepEqual([await goals(me), await goals(other)], [["AI Engineer", "Clinic phone"], ["AI Engineer"]]);
-  await post("/api/project/delete", { profile: me, id: project.id });
-  assert.deepEqual(await goals(me), ["AI Engineer"]);
+  assert.equal((await post("/api/project/status", { profile: me, id, station: "greet", status: "known" })).status, 200);
+  assert.equal((await post("/api/project/status", { profile: other, id, station: "greet", status: "known" })).status, 400);
+  await post("/api/project/delete", { profile: me, id });
+  assert.deepEqual(await projects(me), []);
+});
+test("a first project can come before any profile", async (t) => {
+  const { post, base } = await open(t, { hasKey: false });
+  const made = await (await post("/api/project/new", { person: "Lou", description: "Learn to bake bread at home." })).json();
+  assert.equal((await (await fetch(`${base}/api/projects?profile=${made.profile}`)).json())[0].id, made.id);
+});
+test("an offer goes to both apps on a click, once, and a refusal is said", async (t) => {
+  const calls: string[] = [], raw: Raw = { url: "https://jobs.example.com/1", title: "AI Engineer", company: "Acme", places: ["France"], remote: true, pay: { min: 80_000, currency: "EUR", period: "year" }, posted: new Date().toISOString(), text: "You will build AI agents and LLM systems for the team, with the model and the data.", source: "example" };
+  let broken = true;
+  const app = (name: string) => ({ ready: true, call: async (tool: string) => { calls.push(`${name}:${tool}`); if (tool === "list_candidates") return [{ id: "c" }]; if (tool === "create_application" && broken) throw new RoadmapError("Resume Studio is closed."); return {}; } });
+  const { base, post, me } = await open(t, { sources: { ...noOffers, read: async () => ({ offers: [raw, raw], failed: [] }) }, neighbours: { tremplin: app("t"), resume: app("r") } }), state = async () => (await fetch(`${base}/api/openings?profile=${me}`)).json();
+  assert.equal((await post("/api/openings/find", { profile: me, map: "ai", job: "ai-engineer" })).status, 202);
+  for (let n = 0; n < 50 && (await state()).jobs[0].search?.running !== false; n++) await new Promise((r) => setTimeout(r, 20));
+  const { list: [o], jobs } = await state();
+  assert.deepEqual([o.title, jobs[0].search.found], ["AI Engineer", 1]);
+  assert.deepEqual((await (await post("/api/opening/send", { profile: me, id: o.id })).json()).problems, { resume: "Resume Studio is closed." });
+  broken = false;
+  assert.deepEqual((await (await post("/api/opening/send", { profile: me, id: o.id })).json()).problems, {});
+  assert.deepEqual(calls.filter((c) => /posting|application/.test(c)), ["t:postings_add_posting", "r:create_application", "r:create_application"]);
+  assert.deepEqual(Object.keys((await state()).list[0].sent).sort(), ["resume", "tremplin"]);
 });
 test("without the database the general map is served, with a message for the profiles", async (t) => {
   const app = createApp({ atlas: new Atlas(tempDir(t), { people: new People(deadDb()) }), model: new FakeModel(), hasKey: false, cap: 3 });

@@ -12,6 +12,8 @@ export function s(tag, props = {}, ...kids) {
   fill(el, props, kids);
   return el;
 }
+/** One of the icons of icons.svg. The text beside it gives the name, so it is hidden from screen readers. */
+export const icon = (name) => s("svg", { class: "icon", viewBox: "0 0 256 256", "aria-hidden": "true" }, s("use", { href: `/icons.svg#${name}` }));
 function fill(el, props, kids) {
   for (const [k, v] of Object.entries(props ?? {})) {
     if (v === undefined || v === null || v === false) continue;
@@ -26,6 +28,8 @@ export const pct = (n) => (n === null || n === undefined ? "?" : `${Math.round(n
 /** 14:05 today, the date before that. */
 export const time = (iso) => { const d = new Date(iso); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }) : day(iso.slice(0, 10)); };
 export const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+/** "3 hours ago", for what was published a moment ago. */
+export const ago = (iso) => { const n = Math.max(0, (Date.now() - Date.parse(iso)) / 3_600_000); return n < 1 ? "less than an hour ago" : n < 36 ? `${Math.round(n)} ${Math.round(n) === 1 ? "hour" : "hours"} ago` : day(iso.slice(0, 10)); };
 export const month = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
 export const count = (n) => new Intl.NumberFormat("en-US", { notation: n >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n);
 

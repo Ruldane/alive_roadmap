@@ -4,17 +4,18 @@ Four programs share one set of modules in `src/`.
 
 | Program | Started by | Does |
 |---|---|---|
-| `server.ts` | `npm start` | the page and its API on 127.0.0.1, weekly count, daily articles and the exchange with the other apps while it is open |
+| `server.ts` | `npm start` | the page and its API on 127.0.0.1, weekly count, daily articles and offers, and the exchange with the other apps while it is open |
 | `mcp.ts` | Claude Code, Codex, any MCP client | the tools of docs/mcp.md over stdio, on the same data |
-| `daily.ts` | the Windows scheduled task, `npm run daily` | weekly count when due, then starts Claude Code to look for articles |
+| `daily.ts` | the Windows scheduled task, `npm run daily` | weekly count when due, then articles with Claude Code, then fresh offers from the job boards and Claude Code |
 | `weekly.ts` | `npm run update` | the count alone, for all maps |
 
 ## Layers
 ```
 server.ts  mcp.ts  daily.ts  weekly.ts            programs
-coach.ts  projects.ts  proof.ts  links.ts  sync.ts   what can be done: teach, plan, review, talk to other apps, keep them in step
-relay.ts  gate.ts                                 the other apps through Claude Code, one guarded call at a time
-store.ts (data/)   people.ts, articles.ts (SQL)   the only code that writes
+coach.ts  build.ts  proof.ts  links.ts  sync.ts      what can be done: teach, plan, review, talk to other apps, keep them in step
+relay.ts  gate.ts  claudecode.ts                  Claude Code and Codex: one guarded call to another app, or a restricted search
+store.ts (data/)                                  the only code that writes files
+people.ts  projects.ts  articles.ts  openings.ts  the only code that writes SQL
 schema.ts  profiles.ts  maps.ts  rules.ts         shapes and rules, no input or output
 jobs.ts  demand.ts  market.ts  match.ts           reading postings and counting
 verify.ts  claude.ts  db.ts                       the outside: web pages, Anthropic, Postgres
@@ -33,6 +34,6 @@ So the page needs no answer from the MCP server, and the MCP server knows nothin
 `RoadmapError` is a sentence for the person: the page and the tools show it as it is. `ModelError` is the same for Claude. Anything else is logged on the server, and the page says "Something went wrong."
 
 ## Without the extras
-- No API key: maps, lessons, sources, marks, offers and routes work. Plans follow demand or the words of the text.
+- No API key: maps, lessons, sources, marks, offers and routes work. The route to a job follows demand, and Claude Code draws the projects.
 - No Docker: the general maps work. The page says what to do to get the profiles back.
-- No tokens for the neighbours: Claude Code carries the messages. Without Claude Code either, the panels give a request to copy.
+- No tokens for the neighbours: Claude Code carries the messages, or Codex when Claude Code cannot. Without either, the panels give a request to copy.

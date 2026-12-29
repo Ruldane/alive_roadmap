@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Skills Map 2026</title>
-<meta name="description" content="Every skill a field asks for in 2026, as a metro map.">
-<meta name="theme-color" content="#0a2f8f">
+<title>Skills Map</title>
+<meta name="description" content="The skills jobs ask for, and a map for anything you want to learn or build.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sofia-sans-semi-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,37 +13,36 @@
 </head>
 <body>
 <header class="top">
-  <h1 class="plate"><button id="field" popovertarget="fields"><span id="field-name">AI</span> Skills Map <em>2026</em></button></h1>
-  <button id="who" class="who" popovertarget="people"><i aria-hidden="true"></i><span id="who-name">General map</span></button>
-  <label class="job"><select id="job" aria-label="Choose what the map shows"></select></label>
+  <a class="brand" href="#/maps"><img src="/icon.svg" alt="" width="30" height="30"><span>Skills Map</span></a>
+  <nav id="menus" class="menus" aria-label="Menus"></nav>
   <div class="find" role="search">
     <input id="find" type="search" placeholder="Find a skill" autocomplete="off" aria-label="Find a skill" aria-controls="hits" aria-expanded="false" role="combobox">
     <ul id="hits" role="listbox" aria-label="Skills found" hidden></ul>
   </div>
-  <nav id="tools" class="tools" aria-label="Tools"></nav>
-  <div class="views" role="group" aria-label="View">
-    <button data-view="map">Map</button><button data-view="lines">Lines</button><button data-view="articles">Articles<i id="unread" hidden></i></button>
-  </div>
+  <button id="who" class="who" popovertarget="people"></button>
 </header>
-<div id="fields" class="menu" popover></div>
 <div id="people" class="menu" popover></div>
-<main>
-  <section id="map" aria-label="Map of the skills" tabindex="-1">
-    <svg id="net" role="group" aria-label="Metro map. Each line is a theme, each station a skill."></svg>
-    <div class="under">
-      <p id="legend" class="legend"></p>
-      <div class="zoom" role="group" aria-label="Zoom">
-        <button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">&minus;</button><button data-zoom="fit" aria-label="Show the whole map">Fit</button>
-      </div>
+<div class="body">
+  <nav id="side" class="side" aria-label="List"></nav>
+  <main>
+    <header id="head" class="head"></header>
+    <div id="stage" class="stage">
+      <section id="map" aria-label="Map" tabindex="-1">
+        <svg id="net" role="group" aria-label="Metro map. Each line is a theme, each station a skill."></svg>
+        <div class="under">
+          <p id="legend" class="legend"></p>
+          <div class="zoom" role="group" aria-label="Zoom"></div>
+        </div>
+        <div id="keys" class="keys" role="group" aria-label="Lines"></div>
+      </section>
+      <section id="lines" aria-label="Skills line by line" hidden></section>
+      <section id="page" hidden></section>
     </div>
-  </section>
-  <section id="lines" aria-label="Skills line by line" hidden></section>
-  <section id="articles" aria-label="Articles to read" hidden></section>
+  </main>
   <aside id="panel" aria-label="Details" hidden></aside>
-</main>
-<footer id="keys" aria-label="Lines"></footer>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript>This map needs JavaScript.</noscript>
+<noscript>This page needs JavaScript.</noscript>
 <script type="module" src="/js/main.js"></script>
 </body>
 </html>

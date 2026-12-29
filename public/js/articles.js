@@ -1,72 +1,45 @@
-// The reading list: what Claude Code found today, one ticket per article. Reading one punches the ticket.
-import { api, day, h, link, toast } from "./dom.js";
-import { busy, chip, names } from "./kit.js";
+// The reading list: three or four recent articles a day for each job and each project.
+import { api, day, h, icon, link, toast } from "./dom.js";
+import { busy } from "./kit.js";
 
-let data = { key: "", list: [], searches: [], goals: [] }, asked = 0;
+let data = { list: [], searches: [] }, asked = 0;
 const here = () => new Date().toLocaleDateString("en-CA");
-/** A person's own goals: the jobs they go to and their projects. The general map shows every job. */
-function goalsOf(app) {
-  const p = app.profile();
-  if (!app.person) return app.filter ? [{ goal: `job:${app.filter}`, label: app.role()?.name ?? app.filter }] : [];
-  return p ? [...p.jobs.map((x) => ({ goal: x.own ? `job:${p.id}:${x.id}` : `job:${x.id}`, label: x.name })), ...p.projects.map((x) => ({ goal: `project:${p.id}:${x.id}`, label: x.name }))] : [];
-}
 export async function loadArticles(app) {
-  const mine = goalsOf(app), key = `${app.map}|${app.person}|${mine.map((g) => g.goal)}`, turn = ++asked;
-  const q = new URLSearchParams({ map: app.map, ...(app.person ? { profile: app.person } : {}) });
-  for (const g of mine) q.append("goal", g.goal);
-  if (app.person || mine.length) q.append("goal", "map");
-  const fresh = await api(`/api/articles?${q}`);
+  const turn = ++asked, me = app.human(), ask = (map, goals) => api(`/api/articles?${new URLSearchParams([["map", map], ...(me ? [["profile", me.id]] : []), ...goals.map((g) => ["goal", g])])}`);
+  if (app.state.database) return;
+  // A person reads what was chosen for their jobs and projects. Nobody in particular reads what every field found.
+  const own = me ? [...me.roadmaps.filter((r) => r.jobs.length).map((r) => [r.map, r.jobs.map((j) => app.goal("job", r.map, j.id))]), ...(app.projects.length ? [["ai", app.projects.map((p) => app.goal("project", "projects", p.id))]] : [])] : app.state.maps.map((m) => [m.id, []]);
+  const got = await Promise.all(own.map(([map, goals]) => ask(map, goals)));
   if (turn !== asked) return;
-  // The first search for a new job or project takes minutes. Until it brings something, the general reading of the map fills the page.
-  const own = fresh.list.filter((a) => a.goal !== "map"), general = !own.length && (!!app.person || mine.length > 0);
-  data = { key, ...fresh, list: general || !(app.person || mine.length) ? fresh.list : own, general };
+  data = { list: got.flatMap((x) => x.list).sort((a, b) => b.found.localeCompare(a.found) || b.id - a.id), searches: got.flatMap((x) => x.searches) };
 }
-export const unread = () => new Set(data.list.filter((a) => !a.read).map((a) => a.url)).size;
+const of = (app, id) => { const seen = new Set(); return data.list.filter((a) => (!id || a.goal === id || (!app.person && a.map === id)) && !seen.has(a.url) && seen.add(a.url)); };
+export const unread = (app, id = "") => (app.human() ? of(app, id).filter((a) => !a.read).length : 0);
 
-export function drawArticles(root, app) {
-  if (root.hidden) return;
-  const { state } = app, mine = goalsOf(app), choices = data.general ? [] : app.person ? mine : mine.length ? [] : data.goals, goal = choices.some((g) => g.goal === app.goal) ? app.goal : "", top = root.scrollTop;
-  // One page can be on the list of a job and of a project: it is one article.
-  const seen = new Set(), all = data.list.filter((a) => (!goal || a.goal === goal) && !seen.has(a.url) && seen.add(a.url)), shown = all.filter((a) => !(app.person && app.hideRead && a.read)), read = all.filter((a) => a.read).length;
+export function articlesPage(app, id) {
+  const { state } = app, me = app.human(), all = of(app, id), shown = all.filter((a) => !(me && app.hideRead && a.read)), read = all.filter((a) => a.read).length;
   const days = Map.groupBy(shown, (a) => a.found), today = here(), yesterday = new Date(Date.now() - 86_400_000).toLocaleDateString("en-CA");
-  const pick = (g, label) => h("button", { "aria-pressed": String(goal === g), onclick: () => { app.goal = g; drawArticles(root, app); } }, label);
-  root.replaceChildren(h("div.reading", {},
-    h("header.shead", {}, h("div", {}, h("h2", {}, "Today's reading"), h("p", {}, heading(app, mine, choices.find((g) => g.goal === goal)))),
-      app.person && all.length ? h("div.count", {}, h("strong", {}, read), h("span", {}, `of ${all.length} read`)) : null),
-    h("div.bar", {}, choices.length > 1 ? h("div.goals", { role: "group", "aria-label": "Show the articles for" }, pick("", "All"), choices.map((g) => pick(g.goal, g.label))) : null,
-      app.person && read ? h("label.switch", {}, h("input", { type: "checkbox", checked: app.hideRead, onchange: (e) => { app.hideRead = e.target.checked; app.always.set("hideRead", app.hideRead ? "1" : "0"); drawArticles(root, app); } }), h("i", { "aria-hidden": "true" }), h("span", {}, "Hide what I read")) : null,
-      searching(app, goal, mine, all, root)),
-    state.database ? h("p.warn", {}, state.database) : null,
-    [...days].map(([found, list]) => h("section.day", {}, h("h3", {}, h("strong", {}, found === today ? "Today" : found === yesterday ? "Yesterday" : new Date(`${found}T12:00`).toLocaleDateString("en-US", { weekday: "long" })), h("span", {}, day(found).replace(/, \d+$/, ""))), h("div.tickets", {}, list.map((a) => ticket(app, a, root))))),
-    shown.length ? null : h("p.nothing", {}, all.length ? "You have read everything here. New articles come tomorrow." : app.person && !mine.length ? "Add a job to your roadmap, or describe a project: the articles are chosen for it." : "No articles yet. The next search brings three or four."),
-    !app.person && all.length ? h("p.quiet", {}, "Open a profile to tick what you have read, and to get articles for your own project.") : null));
-  root.scrollTop = top;
+  if (state.database) return [h("p.warn", {}, state.database)];
+  const goals = me ? (id ? [id] : [...app.myJobs().map((j) => app.goal("job", j.map, j.id)), ...app.projects.map((p) => app.goal("project", "projects", p.id))]) : [];
+  return [h("div.sheet", {},
+    h("div.bar", {}, me && all.length ? h("label.switch", {}, h("input", { type: "checkbox", id: "hide-read", checked: app.hideRead, onchange: (e) => { app.hideRead = e.target.checked; app.always.set("hideRead", app.hideRead ? "1" : "0"); app.render(); } }), h("i", { "aria-hidden": "true" }), h("span", {}, `Hide what I read (${read} of ${all.length})`)) : null, searching(app, goals, all)),
+    [...days].map(([found, list]) => h("section.day", {}, h("h2", {}, found === today ? "Today" : found === yesterday ? "Yesterday" : day(found)), h("ul.reads", {}, list.map((a) => article(app, a))))),
+    shown.length ? null : h("div.blank", {}, h("h2", {}, all.length ? "You have read everything here" : "No articles yet"), h("p", {}, all.length ? "New ones come with the next search." : !me ? "The next search brings three or four for each field." : goals.length ? "Look now, or wait for the daily search. It brings three or four at a time." : "Add a job or a project: the articles are chosen for it.")))];
 }
-function heading(app, mine, one) {
-  if (data.general && data.list.length) return `${mine.length ? `Nothing for ${names(mine.map((g) => g.label), "or")} yet. Until then, here is` : "Add a job to your roadmap, or describe a project, to get your own articles. Until then, here is"} the general reading for ${app.state.map.name} jobs, from recognised experts.`;
-  const who = one?.label ?? (app.person ? names(mine.map((g) => g.label), "and") : mine[0]?.label ?? `${app.state.map.name} jobs`);
-  return `Recent work from recognised experts, chosen for ${who || "you"}. Techniques that most candidates do not know yet.`;
+function searching(app, goals, all) {
+  const own = data.searches.filter((x) => goals.includes(x.goal)), trouble = own.find((x) => x.problem && x.day === here()), full = goals.length && all.filter((a) => a.found === here()).length >= 4 * goals.length;
+  if (own.some((x) => x.running)) return busy("Claude Code is reading the web for you. It takes two or three minutes.");
+  return h("div.look", {}, h("p.quiet", {}, trouble ? trouble.problem : full ? "Today's list is complete." : app.state.market.daily ? goals.length > 6 ? "Claude Code looks every day, six lists a day." : "Claude Code looks every day." : "The daily search is off."),
+    full || !goals.length ? null : h("button.btn", { id: "find-articles", onclick: async (e) => { e.target.disabled = true; const project = goals.find((g) => g.startsWith("project:")), job = app.myJobs().find((j) => app.goal("job", j.map, j.id) === goals[0]); try { await app.post("/api/articles/find", { map: project && goals.length === 1 ? app.map : job?.map ?? app.map, goals }); toast("Claude Code is looking. The articles appear here."); setTimeout(app.refreshArticles, 900); } catch (x) { toast(x.message, true); e.target.disabled = false; } } }, icon("magnifying-glass"), "Look now"));
 }
-function searching(app, goal, mine, all, root) {
-  const { market, database } = app.state, wanted = goal ? [goal] : mine.map((g) => g.goal), own = data.searches.filter((x) => !wanted.length || wanted.includes(x.goal)), now = own.some((x) => x.running), trouble = own.find((x) => x.problem && x.day === here()), full = !data.general && all.filter((a) => a.found === here()).length >= 4 * Math.max(1, wanted.length);
-  if (database) return null;
-  if (now) return busy("Claude Code is reading the web for you. It takes two or three minutes.");
-  return h("div.look", {}, h("p.quiet", {}, trouble ? trouble.problem : full ? "Today's list is complete." : market.daily ? wanted.length > 6 ? "Claude Code looks every day, by itself. Your roadmaps take turns, six a day." : "Claude Code looks every day, by itself." : "The daily search is off."),
-    full || (app.person && !mine.length) ? null : h("button.plain", { onclick: async () => { try { await app.post("/api/articles/find", { goals: wanted }); toast("Claude Code is looking. The articles appear here."); setTimeout(app.refreshArticles, 800); } catch (e) { toast(e.message, true); } drawArticles(root, app); } }, "Look now"));
-}
-
-function ticket(app, a, root) {
-  const text = h("span.stamp", {}, a.read ? ["Read", h("small", {}, day(a.read).replace(/, \d+$/, ""))] : "Mark as read");
-  const box = app.person ? h("input", { type: "checkbox", id: `read-${a.id}`, checked: !!a.read, "aria-label": `I have read "${a.title}"`, onchange: async (e) => {
-    const on = e.target.checked, was = a.read;
-    // Every copy of this article changes at once, before the server answers.
-    const set = (v) => { for (const x of data.list) if (x.url === a.url) x.read = v; };
-    set(on ? here() : null); card.classList.toggle("read", on); text.replaceChildren(...(on ? ["Read", h("small", {}, day(here()).replace(/, \d+$/, ""))] : ["Mark as read"]));
-    try { await app.post("/api/article/read", { id: a.id, read: on }); } catch (x) { set(was); toast(x.message, true); drawArticles(root, app); }
-  } }) : null;
-  const skill = a.skills.map(app.skill).find(Boolean), line = skill && app.line(skill.line);
-  const card = h("article.ticket", { class: `ticket${a.read ? " read" : ""}`, style: { "--c": line?.color ?? "#0a2f8f", "--on": line?.ink ?? "#fff" } },
-    h("div.face", {}, h("p.from", {}, h("b", {}, a.by), `${day(a.published)}${a.minutes ? `, ${a.minutes} min` : ""}`), h("h4", {}, link(a.url, {}, a.title)), h("p", {}, a.about), h("p.edge", {}, h("strong", {}, "What it gives you: "), a.why), h("div.chips", {}, a.skills.map((id) => chip(app, id)))),
-    box ? h("label.punch", {}, box, h("i", { "aria-hidden": "true" }), text) : h("p.punch", {}, h("span.stamp", {}, a.minutes ? [`${a.minutes}`, h("small", {}, "minutes")] : "")));
-  return card;
+function article(app, a) {
+  const mark = async (on) => {
+    const set = (v) => { for (const x of data.list) if (x.url === a.url) x.read = v; }, was = a.read;
+    set(on ? here() : null); app.render(); // every copy of this article changes at once, before the server answers
+    try { await app.post("/api/article/read", { id: a.id, read: on }); } catch (x) { set(was); toast(x.message, true); app.render(); }
+  };
+  const to = (s) => (a.map === "projects" ? { menu: "projects", id: a.goal.split(":")[2], tab: "", open: s.id } : { menu: "maps", map: a.map, open: s.id });
+  return h("li.read", { class: a.read ? "read over" : "read" },
+    h("p.from", {}, h("b", {}, a.by), h("span", {}, day(a.published)), a.minutes ? h("span", {}, `${a.minutes} min`) : null), h("h3", {}, link(a.url, {}, a.title)), h("p", {}, a.about), h("p", {}, h("strong", {}, "What it gives you: "), a.why),
+    h("div.foot", {}, h("div.chips", {}, a.teaches.map((s) => h("button.tag", { onclick: () => void app.go(to(s)) }, s.name))), app.human() ? h("label.tick", {}, h("input", { type: "checkbox", id: `read-${a.id}`, checked: !!a.read, "aria-label": `I have read "${a.title}"`, onchange: (e) => void mark(e.target.checked) }), a.read ? `Read ${day(a.read).replace(/, \d+$/, "")}` : "Mark as read") : null));
 }

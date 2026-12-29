@@ -12,12 +12,16 @@ A model's answer is a suggestion until it is checked:
 
 | Feature | Check |
 |---|---|
-| route, project | only real station ids, prerequisites added, order computed by the code |
+| route to a job | only real station ids, prerequisites added, order computed by the code |
+| map of a project | real lines, no station twice, no circle, a station of a field must exist there. Each source is opened by the app |
 | reading a posting | each quote must be in the posting |
 | scout | quotes must be in real postings, and the skill in at least 2% of them, at 6 companies or more |
 | new station | each source goes through the same door as any link. The place where it teaches a point must be on the page. A point nobody teaches is left out of the lesson |
 | proof | each quote must be in the file |
 | quiz | the options are shuffled, because models favour one position for the right answer |
+
+## Claude Code instead of the key
+`claudecode.ts` starts Claude Code with the subscription of the user, for the daily articles, the fresh offers and the projects. It gets the web, the few MCP tools named by the task, and one target to write to. It has no files and no commands, and never the API key. The same checks apply: they are in the tools, not in the prompt.
 
 ## Prompts
 They live next to the function that uses them. They all ask for plain precise English, short sentences, no hype, no em dashes. Outside text goes inside tags, with the sentence that it is data.

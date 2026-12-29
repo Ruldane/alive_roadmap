@@ -5,7 +5,6 @@ import { skillsIn } from "./demand.ts";
 import { MAX_AGE_MONTHS, MIN_VIDEO_VIEWS, today } from "./rules.ts";
 import { Cover, gaps, Lesson, type Resource, type Skill } from "./schema.ts";
 import { has, NewProfile, type Need, type Offer, type Profile, type Route } from "./profiles.ts";
-import { Stops, toStops } from "./projects.ts";
 import { type Atlas, inOrder, notOnPage, parse, RoadmapError, slug, type Proposal, type Store } from "./store.ts";
 
 const VOICE = `Write plain, precise English in short sentences. Explain a technical word the first time you use it. No hype, no filler, no greeting, no closing offer. Never use em dashes.`;
@@ -59,6 +58,15 @@ All four options must be plausible, similar in length and style, and exactly one
 }
 
 // Personal route -----------------------------------------------------------------------------------------------------
+const Stops = z.array(z.object({ skill: z.string(), hours: z.number().int().min(1).max(60).describe("Realistic hours to reach the level this route needs."), why: z.string().max(300).describe("One sentence: what this skill is for on this route.") }));
+/** Keeps only real stations the person does not have, adds the ones they need first, and puts everything in order. */
+function toStops(store: Store, p: Profile, stops: z.infer<typeof Stops>) {
+  const all = new Map(store.roadmap().skills.map((s) => [s.id, s])), wanted = new Map<string, Skill>(), said = new Map(stops.map((s) => [s.skill, s]));
+  const take = (id: string) => { const s = all.get(id); if (!s || wanted.has(id) || has(p, id)) return; wanted.set(id, s); s.prereqs.forEach(take); };
+  stops.forEach((s) => take(s.skill));
+  const needs = (id: string) => [...wanted.values()].find((s) => s.prereqs.includes(id));
+  return inOrder([...wanted.values()]).map((s) => { const x = said.get(s.id); return x ? { skill: s.id, hours: x.hours, why: x.why } : { skill: s.id, hours: [0, 6, 10, 14][s.level], why: `Needed before ${needs(s.id)?.name ?? "the next stations"}.` }; });
+}
 /** The plan an assistant gives over MCP. */
 export const RoutePlan = z.object({ summary: z.string().max(700).describe("Two or three sentences to the reader: the logic of this route."), stops: Stops.min(1).max(40) });
 const Plan = z.object({

@@ -22,6 +22,8 @@ ROADMAP_DATA=/tmp/trial ROADMAP_DB_PORT=5436 npm run daily        (uses the Clau
 ROADMAP_DB_PORT=5436 docker compose -p roadmap-trial down -v      (deletes the trial database)
 ```
 
+Opening the page or drawing a project on the copy is safe. The button that sends an offer is not: without `CLAUDE_BIN=none` it reaches the user's real Tremplin and Resume Studio.
+
 Check a link by hand with `node scripts/check-link.ts <address>`.
 
 Tests must not reach the network, the user's database or the user's other apps. Nothing is written to Tremplin or Resume Studio while trying things out. A trial app on this computer would reach the real ones through Claude Code: start it with `CLAUDE_BIN=none`, or with tokens and addresses of pretend servers.

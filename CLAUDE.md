@@ -18,7 +18,9 @@ The user talks about "my roadmap", an offer, a project, an article. Use the tool
 |---|---|
 | a profile, or a job in their roadmap | `create_profile`, `find_job` when you are not sure of the map, `add_job` once per job, then `plan_job` with your own plan if they told you about themselves |
 | to change or remove something of theirs | `get_profile` for the ids, then `update_...`, `remove_job`, `delete_...`. Ask before a deletion |
-| a roadmap for a project they describe | `list_profiles`, `search_skills`, then `plan_project` with your own plan. Ask what is unclear before you plan |
+| a roadmap for a project, on any subject | `list_profiles`, `create_project`, `search_skills`, `draw_project` with your own map, then `add_project_link` for each station. Ask what is unclear before you draw |
+| fresh offers for their jobs | `list_openings`, then search the web and `suggest_opening`. The app opens the page and refuses what breaks a rule: look for another one then |
+| an offer put in Tremplin and Resume Studio | `get_opening`, their own tools with its text, then `mark_opening_sent` |
 | to know what to learn next | `best_next_skills` when there are offers, else `get_route` |
 | their offers or levels brought in | the Resume Studio or Tremplin tools to read, then `import_offers` or `import_levels` |
 | the three apps in step | `link_apps` once, on their word: the open app then does it by itself. By hand, when they ask for it now: Tremplin's `skills_get_graph` and `memory_list_items` (tag `skills-map`), `import_levels`, `get_unsent`, the tools of the two apps with the arguments it gives, `mark_sent` |

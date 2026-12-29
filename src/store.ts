@@ -21,7 +21,7 @@ export type Postings = { collected: string; since: string; boards: number; faile
 export type Proposal = { id: string; name: string; line: string; level: 1 | 2 | 3; terms: string[]; reason: string; quotes: { company: string; url: string; text: string }[]; demand: Demand; found: string; dismissed?: boolean };
 /** A job with the postings that are counted for it. `own`: a person added it, and the general map does not have it. */
 export type Role = Job & { own: boolean; list: Sample[]; companies: number };
-export type Settings = { weekly: boolean; scout: boolean; daily: boolean; tried?: string; running?: string };
+export type Settings = { weekly: boolean; scout: boolean; daily: boolean; offers: boolean; tried?: string; running?: string };
 
 export const NewSkill = Skill.pick({ name: true, line: true, level: true, terms: true, prereqs: true, lesson: true }).extend({ id: Skill.shape.id.optional() });
 export const SkillChanges = Skill.pick({ name: true, line: true, level: true, terms: true, prereqs: true }).partial().extend({ lesson: Lesson.partial().optional() });
@@ -138,7 +138,7 @@ export class Store {
   experts(): Expert[] { return this.load<Expert[]>("experts", []); }
   postings(): Postings { return this.load<Postings>("postings", { collected: "", since: "", boards: 0, failed: [], list: [] }); }
   proposals(): Proposal[] { return this.load<Proposal[]>("proposals", []); }
-  settings(): Settings { return this.load<Settings>("settings", { weekly: true, scout: true, daily: true }); }
+  settings(): Settings { return { weekly: true, scout: true, daily: true, offers: true, ...this.load<Partial<Settings>>("settings", {}) }; }
   changeSettings(changes: Partial<Settings>) { this.locked(() => this.save("settings", { ...this.settings(), ...changes })); }
   /** The app and a scheduled run are two programs: only one of them may update, and pay for the search, at a time. */
   claimUpdate() {
