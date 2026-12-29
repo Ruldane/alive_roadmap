@@ -1,0 +1,38 @@
+# Architecture
+
+Four programs share one set of modules in `src/`.
+
+| Program | Started by | Does |
+|---|---|---|
+| `server.ts` | `npm start` | the page and its API on 127.0.0.1, weekly count, daily articles and the exchange with the other apps while it is open |
+| `mcp.ts` | Claude Code, Codex, any MCP client | the tools of docs/mcp.md over stdio, on the same data |
+| `daily.ts` | the Windows scheduled task, `npm run daily` | weekly count when due, then starts Claude Code to look for articles |
+| `weekly.ts` | `npm run update` | the count alone, for all maps |
+
+## Layers
+```
+server.ts  mcp.ts  daily.ts  weekly.ts            programs
+coach.ts  projects.ts  proof.ts  links.ts  sync.ts   what can be done: teach, plan, review, talk to other apps, keep them in step
+relay.ts  gate.ts                                 the other apps through Claude Code, one guarded call at a time
+store.ts (data/)   people.ts, articles.ts (SQL)   the only code that writes
+schema.ts  profiles.ts  maps.ts  rules.ts         shapes and rules, no input or output
+jobs.ts  demand.ts  market.ts  match.ts           reading postings and counting
+verify.ts  claude.ts  db.ts                       the outside: web pages, Anthropic, Postgres
+```
+`Atlas` (in `store.ts`) opens one `Store` per map: `atlas.get("ai")`, `atlas.all()`, and `atlas.people` for the database.
+
+## How a change travels
+1. A click sends `POST /api/...` to `server.ts`, or an assistant calls an MCP tool.
+2. The store or the database class takes its lock, reads the latest data, checks the change, writes.
+3. The server watches the files of every map (`fs.watch`) and listens to Postgres (`listen roadmap`), whoever wrote.
+4. It tells open pages through `/api/events`. The page asks for `/api/state` again and draws the difference.
+
+So the page needs no answer from the MCP server, and the MCP server knows nothing about the page.
+
+## Errors
+`RoadmapError` is a sentence for the person: the page and the tools show it as it is. `ModelError` is the same for Claude. Anything else is logged on the server, and the page says "Something went wrong."
+
+## Without the extras
+- No API key: maps, lessons, sources, marks, offers and routes work. Plans follow demand or the words of the text.
+- No Docker: the general maps work. The page says what to do to get the profiles back.
+- No tokens for the neighbours: Claude Code carries the messages. Without Claude Code either, the panels give a request to copy.

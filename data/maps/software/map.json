@@ -1,0 +1,133 @@
+{
+  "id": "software",
+  "name": "Software",
+  "about": "Every job that designs, builds or runs software.",
+  "jobs": [
+    {
+      "id": "software-engineer",
+      "name": "Software Engineer",
+      "also": "Software developer, programmer",
+      "titles": [
+        "software engineer*",
+        "software developer*",
+        "programmer"
+      ]
+    },
+    {
+      "id": "backend-engineer",
+      "name": "Backend Engineer",
+      "also": "Server and API engineer",
+      "titles": [
+        "backend",
+        "back end"
+      ]
+    },
+    {
+      "id": "frontend-engineer",
+      "name": "Frontend Engineer",
+      "also": "Web engineer, UI engineer",
+      "titles": [
+        "frontend",
+        "front end",
+        "web engineer*",
+        "ui engineer*",
+        "web developer*"
+      ]
+    },
+    {
+      "id": "full-stack-engineer",
+      "name": "Full-Stack Engineer",
+      "also": "Product engineer",
+      "titles": [
+        "full stack",
+        "fullstack",
+        "product engineer*"
+      ]
+    },
+    {
+      "id": "mobile-engineer",
+      "name": "Mobile Engineer",
+      "also": "iOS and Android developer",
+      "titles": [
+        "=iOS",
+        "android",
+        "mobile"
+      ]
+    },
+    {
+      "id": "platform-engineer",
+      "name": "Platform Engineer",
+      "also": "Infrastructure, DevOps and cloud engineer",
+      "titles": [
+        "platform engineer*",
+        "infrastructure engineer*",
+        "devops",
+        "cloud engineer*",
+        "developer experience",
+        "developer productivity"
+      ]
+    },
+    {
+      "id": "site-reliability-engineer",
+      "name": "Site Reliability Engineer",
+      "also": "SRE, production engineer",
+      "titles": [
+        "site reliability",
+        "=SRE",
+        "production engineer*",
+        "reliability engineer*"
+      ]
+    },
+    {
+      "id": "embedded-engineer",
+      "name": "Embedded Engineer",
+      "also": "Firmware and systems engineer",
+      "titles": [
+        "embedded",
+        "firmware"
+      ]
+    },
+    {
+      "id": "quality-engineer",
+      "name": "Quality Engineer",
+      "also": "Test engineer, SDET",
+      "titles": [
+        "test engineer*",
+        "quality engineer*",
+        "=QA",
+        "=SDET",
+        "test automation"
+      ]
+    },
+    {
+      "id": "engineering-manager",
+      "name": "Engineering Manager",
+      "also": "Software development manager",
+      "titles": [
+        "engineering manager",
+        "manager, software*",
+        "software engineering manager",
+        "manager, engineering"
+      ]
+    }
+  ],
+  "not": [
+    "sales",
+    "machine learning",
+    "=ML",
+    "recruit*",
+    "account",
+    "marketing",
+    "solutions",
+    "hardware",
+    "mechanical",
+    "electrical",
+    "product manager",
+    "designer",
+    "security engineer*",
+    "data center",
+    "research scientist",
+    "supplier",
+    "manufacturing"
+  ]
+}

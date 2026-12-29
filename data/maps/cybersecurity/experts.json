@@ -1,0 +1,745 @@
+[
+ {
+  "id": "owasp",
+  "name": "OWASP",
+  "why": "The reference foundation for software security.",
+  "sites": [
+   "owasp.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "nist",
+  "name": "NIST",
+  "why": "The US standards agency behind the AI Risk Management Framework.",
+  "sites": [
+   "nist.gov"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "openssf",
+  "name": "Open Source Security Foundation",
+  "why": "Linux Foundation project that works to make open source software safer; its Developing Secure Software course and certificate are free.",
+  "sites": [
+   "openssf.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "trail-of-bits",
+  "name": "Trail of Bits",
+  "why": "Security research firm with published audits of AI and critical software.",
+  "sites": [
+   "trailofbits.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "cloudflare",
+  "name": "Cloudflare",
+  "why": "Runs one of the largest networks. Reference engineering blog.",
+  "sites": [
+   "cloudflare.com"
+  ],
+  "youtube": [
+   "CloudflareDevelopers",
+   "Cloudflare"
+  ]
+ },
+ {
+  "id": "google",
+  "name": "Google",
+  "why": "Makes Gemini and Google Cloud. Its researchers introduced the Transformer.",
+  "sites": [
+   "ai.google.dev",
+   "developers.google.com",
+   "cloud.google.com",
+   "google.dev",
+   "research.google",
+   "deepmind.google",
+   "googleblog.com",
+   "web.dev",
+   "blog.google"
+  ],
+  "youtube": [
+   "googlecloudtech",
+   "GoogleDevelopers",
+   "googledeepmind",
+   "GoogleforDevelopers"
+  ]
+ },
+ {
+  "id": "microsoft",
+  "name": "Microsoft",
+  "why": "Makes TypeScript, VS Code and Azure.",
+  "sites": [
+   "microsoft.com",
+   "typescriptlang.org",
+   "code.visualstudio.com",
+   "microsoft.github.io"
+  ],
+  "youtube": [
+   "MicrosoftDeveloper",
+   "code"
+  ]
+ },
+ {
+  "id": "aws",
+  "name": "Amazon Web Services",
+  "why": "The largest cloud provider.",
+  "sites": [
+   "aws.amazon.com",
+   "amazon.science",
+   "docs.aws.amazon.com"
+  ],
+  "youtube": [
+   "amazonwebservices",
+   "AWSEventsChannel"
+  ]
+ },
+ {
+  "id": "kubernetes",
+  "name": "Kubernetes and the CNCF",
+  "why": "The official project and its foundation.",
+  "sites": [
+   "kubernetes.io",
+   "cncf.io"
+  ],
+  "youtube": [
+   "cncf"
+  ]
+ },
+ {
+  "id": "docker",
+  "name": "Docker",
+  "why": "The company that made containers mainstream.",
+  "sites": [
+   "docker.com"
+  ],
+  "youtube": [
+   "DockerInc"
+  ]
+ },
+ {
+  "id": "hashicorp",
+  "name": "HashiCorp",
+  "why": "Makes Terraform.",
+  "sites": [
+   "hashicorp.com"
+  ],
+  "youtube": [
+   "HashiCorp"
+  ]
+ },
+ {
+  "id": "github",
+  "name": "GitHub",
+  "why": "Hosts most open source code and makes Copilot.",
+  "sites": [
+   "github.blog",
+   "docs.github.com",
+   "github.com"
+  ],
+  "youtube": [
+   "GitHub"
+  ]
+ },
+ {
+  "id": "stanford",
+  "name": "Stanford University",
+  "why": "Publishes its own AI courses, such as CS336, CS224N and CS229.",
+  "sites": [
+   "stanford.edu"
+  ],
+  "youtube": [
+   "stanfordonline"
+  ]
+ },
+ {
+  "id": "mit",
+  "name": "MIT",
+  "why": "Publishes its own courses.",
+  "sites": [
+   "mit.edu",
+   "introtodeeplearning.com"
+  ],
+  "youtube": [
+   "mitocw",
+   "AAmini"
+  ]
+ },
+ {
+  "id": "zeal-vora",
+  "name": "Zeal Vora",
+  "why": "Teaches cloud and infrastructure. 485,000 learners on Udemy, rated 4.7 from 99,000 reviews.",
+  "sites": [],
+  "youtube": [],
+  "udemy": "Zeal Vora"
+ },
+ {
+  "id": "julia-evans",
+  "name": "Julia Evans",
+  "why": "Author of the Wizard Zines on Linux, Git, SQL and debugging.",
+  "sites": [
+   "jvns.ca",
+   "wizardzines.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "techworld-nana",
+  "name": "Nana Janashia, TechWorld with Nana",
+  "why": "Docker Captain and AWS Container Hero. Reference channel for DevOps.",
+  "sites": [
+   "techworld-with-nana.com"
+  ],
+  "youtube": [
+   "TechWorldwithNana"
+  ]
+ },
+ {
+  "id": "harvard-cs50",
+  "name": "Harvard CS50",
+  "why": "Harvard's introduction to computer science, by David Malan.",
+  "sites": [
+   "cs50.harvard.edu"
+  ],
+  "youtube": [
+   "cs50"
+  ]
+ },
+ {
+  "id": "deeplearning-ai",
+  "name": "DeepLearning.AI",
+  "why": "Andrew Ng's school. Its short courses are taught with the teams that build the tools.",
+  "sites": [
+   "deeplearning.ai",
+   "learn.deeplearning.ai"
+  ],
+  "youtube": [
+   "Deeplearningai"
+  ]
+ },
+ {
+  "id": "fastapi",
+  "name": "Sebastián Ramírez, FastAPI",
+  "why": "Creator of FastAPI.",
+  "sites": [
+   "fastapi.tiangolo.com",
+   "tiangolo.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "python",
+  "name": "Python",
+  "why": "The official project.",
+  "sites": [
+   "python.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "angela-yu",
+  "name": "Dr. Angela Yu",
+  "why": "Developer and teacher. 3.6 million learners on Udemy, rated 4.7 from more than a million reviews.",
+  "sites": [],
+  "youtube": [],
+  "udemy": "Dr. Angela Yu"
+ },
+ {
+  "id": "martin-fowler",
+  "name": "Martin Fowler and Thoughtworks",
+  "why": "Author of Refactoring. His site publishes reviewed articles by senior practitioners.",
+  "sites": [
+   "martinfowler.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "gergely-orosz",
+  "name": "Gergely Orosz, The Pragmatic Engineer",
+  "why": "Former Uber engineering manager. Writes the most read engineering newsletter.",
+  "sites": [
+   "newsletter.pragmaticengineer.com",
+   "blog.pragmaticengineer.com"
+  ],
+  "youtube": [
+   "pragmaticengineer"
+  ]
+ },
+ {
+  "id": "stephane-maarek",
+  "name": "Stephane Maarek",
+  "why": "Co-founder of Conduktor, a platform for Apache Kafka. His AWS course has 303,000 ratings on Udemy.",
+  "sites": [],
+  "youtube": [],
+  "udemy": "Stephane Maarek"
+ },
+ {
+  "id": "arjan-egges",
+  "name": "Arjan Egges, ArjanCodes",
+  "why": "Former computer science lecturer. Reference channel for Python design.",
+  "sites": [
+   "arjancodes.com"
+  ],
+  "youtube": [
+   "ArjanCodes"
+  ]
+ },
+ {
+  "id": "bret-fisher",
+  "name": "Bret Fisher",
+  "why": "Docker Captain, DevOps and platform engineering consultant. 379,000 learners on Udemy.",
+  "sites": [],
+  "youtube": [],
+  "udemy": "Bret Fisher"
+ },
+ {
+  "id": "mumshad-mannambeth",
+  "name": "Mumshad Mannambeth",
+  "why": "Founder of KodeKloud, a Certified Kubernetes Training Partner. 1.5 million learners on Udemy.",
+  "sites": [],
+  "youtube": [],
+  "udemy": "Mumshad Mannambeth"
+ },
+ {
+  "id": "bytebytego",
+  "name": "Alex Xu, ByteByteGo",
+  "why": "Author of the System Design Interview books.",
+  "sites": [
+   "blog.bytebytego.com",
+   "bytebytego.com"
+  ],
+  "youtube": [
+   "ByteByteGo"
+  ]
+ },
+ {
+  "id": "ai-engineer",
+  "name": "AI Engineer conference",
+  "why": "The main conference for AI engineers. Talks are given by the people who built the systems.",
+  "sites": [
+   "ai.engineer"
+  ],
+  "youtube": [
+   "aiDotEngineer"
+  ]
+ },
+ {
+  "id": "european-union",
+  "name": "European Union",
+  "why": "Wrote the AI Act.",
+  "sites": [
+   "europa.eu"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "andrej-karpathy",
+  "name": "Andrej Karpathy",
+  "why": "Founding member of OpenAI, former director of AI at Tesla.",
+  "sites": [
+   "karpathy.ai",
+   "karpathy.github.io",
+   "karpathy.bearblog.dev"
+  ],
+  "youtube": [
+   "AndrejKarpathy"
+  ]
+ },
+ {
+  "id": "sebastian-raschka",
+  "name": "Sebastian Raschka",
+  "why": "Author of Build a Large Language Model (From Scratch).",
+  "sites": [
+   "sebastianraschka.com",
+   "magazine.sebastianraschka.com"
+  ],
+  "youtube": [
+   "SebastianRaschka"
+  ]
+ },
+ {
+  "id": "nngroup",
+  "name": "Nielsen Norman Group",
+  "why": "The reference research firm for user experience.",
+  "sites": [
+   "nngroup.com"
+  ],
+  "youtube": [
+   "NNgroup"
+  ]
+ },
+ {
+  "id": "openai",
+  "name": "OpenAI",
+  "why": "Makes GPT and Codex.",
+  "sites": [
+   "openai.com"
+  ],
+  "youtube": [
+   "OpenAI"
+  ]
+ },
+ {
+  "id": "hugging-face",
+  "name": "Hugging Face",
+  "why": "Maintains the libraries most open models are published with.",
+  "sites": [
+   "huggingface.co"
+  ],
+  "youtube": [
+   "HuggingFace"
+  ]
+ },
+ {
+  "id": "simon-willison",
+  "name": "Simon Willison",
+  "why": "Co-creator of Django. Coined the term prompt injection.",
+  "sites": [
+   "simonwillison.net"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "meta",
+  "name": "Meta",
+  "why": "Makes Llama, React and PyTorch's first versions.",
+  "sites": [
+   "ai.meta.com",
+   "engineering.fb.com",
+   "llama.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "anthropic",
+  "name": "Anthropic",
+  "why": "Makes Claude and created the Model Context Protocol.",
+  "sites": [
+   "anthropic.com",
+   "claude.com"
+  ],
+  "youtube": [
+   "anthropic-ai",
+   "claude"
+  ]
+ },
+ {
+  "id": "langchain",
+  "name": "LangChain",
+  "why": "Makes LangGraph and LangSmith.",
+  "sites": [
+   "langchain.com",
+   "langchain-ai.github.io"
+  ],
+  "youtube": [
+   "LangChain"
+  ]
+ },
+ {
+  "id": "lenny-rachitsky",
+  "name": "Lenny Rachitsky",
+  "why": "Former Airbnb product lead. Runs the most read product newsletter and podcast.",
+  "sites": [
+   "lennysnewsletter.com"
+  ],
+  "youtube": [
+   "LennysPodcast"
+  ]
+ },
+ {
+  "id": "leaddev",
+  "name": "LeadDev",
+  "why": "Publisher and community for engineering leaders; runs the LDX3 conferences in London and New York and LeadDev Berlin.",
+  "sites": [
+   "leaddev.com"
+  ],
+  "youtube": [
+   "LeadDev"
+  ]
+ },
+ {
+  "id": "stripe",
+  "name": "Stripe",
+  "why": "Its API is the usual model for good API design.",
+  "sites": [
+   "stripe.com",
+   "stripe.dev"
+  ],
+  "youtube": [
+   "StripeDev"
+  ]
+ },
+ {
+  "id": "teresa-torres",
+  "name": "Teresa Torres",
+  "why": "Author of Continuous Discovery Habits.",
+  "sites": [
+   "producttalk.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "will-larson",
+  "name": "Will Larson",
+  "why": "Author of Staff Engineer and An Elegant Puzzle.",
+  "sites": [
+   "lethain.com",
+   "staffeng.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "cisa",
+  "name": "CISA",
+  "why": "The United States agency for cyber defence, co-author of joint guidance with other national cyber agencies.",
+  "sites": [
+   "cisa.gov"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "asd-acsc",
+  "name": "Australian Cyber Security Centre",
+  "why": "The cyber agency of the Australian Signals Directorate, co-author with CISA of SIEM and SOAR guidance.",
+  "sites": [
+   "cyber.gov.au"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "ncsc-uk",
+  "name": "UK National Cyber Security Centre",
+  "why": "The United Kingdom's national cyber security centre, co-author of joint guidance published by CISA.",
+  "sites": [
+   "ncsc.gov.uk"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "mitre-attack",
+  "name": "MITRE ATT&CK",
+  "why": "MITRE's public knowledge base of attacker tactics and techniques, used in the Australian government's SIEM guidance.",
+  "sites": [
+   "attack.mitre.org",
+   "mitre.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "splunk",
+  "name": "Splunk",
+  "why": "Maker of a widely used SIEM, listed as a target platform in the Sigma rule format documentation.",
+  "sites": [
+   "splunk.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "mozilla-mdn",
+  "name": "Mozilla, MDN Web Docs",
+  "why": "MDN Web Docs is the web reference where Google's web.dev announces and tracks Baseline browser support.",
+  "sites": [
+   "developer.mozilla.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "sigmahq",
+  "name": "SigmaHQ",
+  "why": "Maintainers of Sigma, the open detection rule format named in the Australian government's SIEM guidance.",
+  "sites": [
+   "sigmahq.io"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "wireshark",
+  "name": "Wireshark Foundation",
+  "why": "Wireshark is the packet analyser that Microsoft's Azure documentation tells users to open captures with.",
+  "sites": [
+   "wireshark.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "ibm",
+  "name": "IBM",
+  "why": "A long established technology company with its own security research and education publications.",
+  "sites": [
+   "ibm.com"
+  ],
+  "youtube": [
+   "IBMTechnology"
+  ]
+ },
+ {
+  "id": "chris-greer",
+  "name": "Chris Greer",
+  "why": "Wireshark instructor who teaches pre-conference classes at the SharkFest Wireshark conference.",
+  "sites": [
+   "packetpioneer.com"
+  ],
+  "youtube": [
+   "ChrisGreer"
+  ]
+ },
+ {
+  "id": "sans",
+  "name": "SANS Institute",
+  "why": "A widely known security training institute, cited by IBM as a source of incident response steps.",
+  "sites": [
+   "sans.org"
+  ],
+  "youtube": [
+   "SANSInstitute"
+  ]
+ },
+ {
+  "id": "computerphile",
+  "name": "Computerphile",
+  "why": "YouTube channel where University of Nottingham computer scientist Michael Pound says he regularly teaches computer security.",
+  "sites": [],
+  "youtube": [
+   "Computerphile"
+  ]
+ },
+ {
+  "id": "lenny-zeltser",
+  "name": "Lenny Zeltser",
+  "why": "Teaches the reverse engineering malware course at SANS Institute and created the REMnux analysis toolkit.",
+  "sites": [
+   "zeltser.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "first",
+  "name": "FIRST",
+  "why": "The Forum of Incident Response and Security Teams, the organisation that maintains CVSS and EPSS.",
+  "sites": [
+   "first.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "okta",
+  "name": "Okta",
+  "why": "Identity provider whose products are used in the NIST zero trust reference builds.",
+  "sites": [
+   "okta.com",
+   "developer.okta.com"
+  ],
+  "youtube": [
+   "OktaDev"
+  ]
+ },
+ {
+  "id": "virustotal-yara",
+  "name": "VirusTotal, YARA",
+  "why": "Authors of YARA, the pattern matching tool used to identify and classify malware.",
+  "sites": [
+   "yara.readthedocs.io",
+   "virustotal.github.io"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "openid",
+  "name": "OpenID Foundation",
+  "why": "Standards body for OpenID Connect; Google documents that its sign-in implementation is OpenID Certified.",
+  "sites": [
+   "openid.net"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "slsa",
+  "name": "SLSA",
+  "why": "Supply chain build integrity specification run as an Open Source Security Foundation project.",
+  "sites": [
+   "slsa.dev"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "sigstore",
+  "name": "Sigstore",
+  "why": "Artifact signing project of the Open Source Security Foundation.",
+  "sites": [
+   "sigstore.dev"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "zap",
+  "name": "ZAP (Zed Attack Proxy)",
+  "why": "Open source web application scanner that OWASP cheat sheets name as a tool for mapping an application's attack surface.",
+  "sites": [
+   "zaproxy.org"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "promptfoo",
+  "name": "Promptfoo",
+  "why": "Makes a widely used open source tool for testing and red teaming LLM apps.",
+  "sites": [
+   "promptfoo.dev"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "red-hat",
+  "name": "Red Hat",
+  "why": "Maker of Red Hat Enterprise Linux and a main contributor to the Linux ecosystem.",
+  "sites": [
+   "redhat.com",
+   "developers.redhat.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "atlassian",
+  "name": "Atlassian",
+  "why": "Maker of Jira and Confluence, widely used by product and software teams.",
+  "sites": [
+   "atlassian.com"
+  ],
+  "youtube": [
+   "Atlassian"
+  ]
+ },
+ {
+  "id": "cio-com",
+  "name": "CIO.com",
+  "why": "Long running publication for chief information officers.",
+  "sites": [
+   "cio.com"
+  ],
+  "youtube": []
+ },
+ {
+  "id": "harvard-business-review",
+  "name": "Harvard Business Review",
+  "why": "The management magazine of Harvard University, published since 1922.",
+  "sites": [
+   "hbr.org"
+  ],
+  "youtube": [
+   "HarvardBusinessReview"
+  ]
+ },
+ {
+  "id": "git",
+  "name": "Git project",
+  "why": "The official site of Git, with the Pro Git book.",
+  "sites": [
+   "git-scm.com"
+  ],
+  "youtube": []
+ }
+]

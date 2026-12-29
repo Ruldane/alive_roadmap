@@ -1,0 +1,123 @@
+{
+  "id": "cybersecurity",
+  "name": "Cybersecurity",
+  "about": "Every job that protects systems, data and people.",
+  "jobs": [
+    {
+      "id": "security-engineer",
+      "name": "Security Engineer",
+      "also": "Information security engineer",
+      "titles": [
+        "security engineer*",
+        "security software engineer",
+        "security architect"
+      ]
+    },
+    {
+      "id": "application-security-engineer",
+      "name": "Application Security Engineer",
+      "also": "Product security, AppSec engineer",
+      "titles": [
+        "application security",
+        "product security",
+        "appsec",
+        "software security"
+      ]
+    },
+    {
+      "id": "cloud-security-engineer",
+      "name": "Cloud Security Engineer",
+      "also": "Infrastructure and platform security engineer",
+      "titles": [
+        "cloud security",
+        "infrastructure security",
+        "platform security",
+        "network security"
+      ]
+    },
+    {
+      "id": "detection-response-engineer",
+      "name": "Detection and Response Engineer",
+      "also": "SOC analyst, incident responder, threat hunter",
+      "titles": [
+        "detection",
+        "incident respon*",
+        "security operations",
+        "security incident*",
+        "threat intelligence",
+        "threat hunt*",
+        "security analyst",
+        "=SOC analyst",
+        "information security analyst"
+      ]
+    },
+    {
+      "id": "offensive-security-engineer",
+      "name": "Offensive Security Engineer",
+      "also": "Penetration tester, red teamer",
+      "titles": [
+        "penetration test*",
+        "offensive security",
+        "red team*",
+        "vulnerability research*",
+        "security research*"
+      ]
+    },
+    {
+      "id": "identity-engineer",
+      "name": "Identity Engineer",
+      "also": "IAM engineer",
+      "titles": [
+        "identity engineer*",
+        "=IAM",
+        "identity and access",
+        "identity security",
+        "identity & access"
+      ]
+    },
+    {
+      "id": "grc-specialist",
+      "name": "Risk and Compliance Specialist",
+      "also": "GRC analyst, security assurance",
+      "titles": [
+        "=GRC",
+        "security compliance",
+        "security risk*",
+        "security assurance",
+        "technology risk",
+        "compliance engineer*",
+        "security governance"
+      ]
+    },
+    {
+      "id": "security-manager",
+      "name": "Security Manager",
+      "also": "Security lead, security program manager, CISO",
+      "titles": [
+        "security manager",
+        "security program*",
+        "head of security",
+        "director of security",
+        "security lead",
+        "=CISO",
+        "manager security*",
+        "manager, security*"
+      ]
+    }
+  ],
+  "not": [
+    "sales",
+    "account",
+    "counsel",
+    "marketing",
+    "recruit*",
+    "customer success",
+    "partner",
+    "data center",
+    "physical security",
+    "social",
+    "solutions engineer*",
+    "solutions architect*",
+    "guard"
+  ]
+}

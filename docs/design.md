@@ -1,0 +1,48 @@
+# Living AI skills roadmap: design
+
+Decided with the user on December 24, 2026.
+
+## Intent
+See every skill that 2026 AI jobs in tech ask for, learn each one from recognised experts, and know what is left to learn. It must look good, and nothing in it may be invented.
+
+## Decisions by the user
+- **Form:** a metro map. One coloured line per theme, one station per skill. Choosing a job lights up its route. On a phone, each line becomes a vertical strip map.
+- **AI, all four roles:** a teacher on each skill (explain differently, answer a question, three questions before "I know it"), a personal route (target job + hours per week), a job-posting reader (paste a posting, see the gaps), and a scout that proposes missing skills. The scout never adds anything without a yes.
+- **Living:** the app re-reads the job boards, recounts demand and re-checks the links (by itself every week since the second version).
+- **Size:** about 80 skills.
+
+## Decisions by the builder
+- **Standalone app**, not tied to Tremplin (the brief left this open; the task asks for a local app). The MCP server makes a later connection easy.
+- **Same stack as Nowhere:** Node 24 running TypeScript directly, no build step, no framework. One JSON file is the roadmap, so it can be read, copied and repaired by hand.
+- **Demand is counted, not guessed.** Public job-board APIs (Greenhouse, Ashby, Lever) give full postings. Each skill carries patterns; its demand for a job is the share of that job's postings that match. The app stores which postings were read (company, title, link, date), not their text.
+- **A resource is a link plus the evidence read on the page:** title, author, date, views or reviews, day checked, and how it was checked. No evidence, no resource.
+- **Recognised experts are a list** (`data/experts.json`), each with the reason they are on it and where they publish. A link that does not belong to someone on the list is refused.
+- **Udemy** refuses automated reading. Its pages are read in a normal browser, and are marked that way. The app does not try to get around the block.
+- **App and MCP server share one store module.** Writes take a lock, re-read, validate, then replace the file in one step. The app watches the file, so a change made through MCP appears on the open map.
+
+## Second version, same day
+
+**Asked for by the user**
+- A general map that updates itself every week and proposes new skills, and is never filled with personal marks. A personal map per profile that advances.
+- Other fields next to AI, each with its own map: cybersecurity, software, marketing. Others can follow.
+- Every point of a skill covered by its sources, always. A gap is closed with a video or a tutorial, never shown. More advanced sources go under "Read more".
+- A profile is a person who keeps all their roadmaps, in a Postgres database in Docker.
+- A roadmap can start from a project the person describes, not only from a job.
+- One person can go to several jobs on one map. A job must be coherent with the map: the user's example is a cook, who has no place on the AI map. The postings decide, not a list.
+- **The three apps in step** (December 25): every skill learned in Tremplin updates the roadmap, every skill learned in the roadmap updates Tremplin, and Resume Studio follows. One switch per person replaces a click per level or per skill.
+- An Articles tab: three or four recent English articles a day for each roadmap, with a box to tick. Claude Code looks for them without anybody doing anything.
+
+**Chosen by the builder**
+- **Maps in files, people in Postgres.** A map can be read, compared in git and repaired by hand. People's data changes from two programs at once and must not be lost.
+- **A person's roadmap is one JSON document per map**, not twenty tables: it is always read whole, and grows without migrations.
+- **Coverage is proved with words from the page**, so that neither an AI nor a person can claim it lightly. Transcripts of videos cannot be read, so chapters and descriptions count for them, and readable pages are preferred.
+- **Daily articles use the Claude Code subscription** in a restricted run, not the API key: no extra bill, and no access to anything but the web and four tools.
+- **Trends need two counts and a high bar.** Dates of postings could have given arrows on the first day, but old postings that were closed are missing from the boards, so those arrows would have been wrong.
+- **Gold comes from code, not from a click**: a review with quotes that the app looks up.
+- **"To learn" stays here.** It is a plan. Only what is known or proven is told to the other apps, and always as declared: Tremplin gives its validated level through its own quiz.
+- **Claude Code as a messenger** when there is no token: the user asked for everything to work without them, and it is already connected. It costs a little of the subscription, so a token still comes first.
+- **The other apps keep their approval step.** Everything sent waits there for a yes, so the switch cannot put a wrong line in a CV.
+- **Fields start near technology**, because the job boards that can be read are those of technology companies.
+
+## Not included
+Accounts and passwords (a profile is a name on this computer), hosting, a mobile app, automatic additions to a map.

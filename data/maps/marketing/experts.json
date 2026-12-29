@@ -1,0 +1,761 @@
+[
+  {
+    "id": "google",
+    "name": "Google",
+    "why": "Makes Gemini and Google Cloud. Its researchers introduced the Transformer.",
+    "sites": [
+      "ai.google.dev",
+      "developers.google.com",
+      "cloud.google.com",
+      "google.dev",
+      "research.google",
+      "deepmind.google",
+      "googleblog.com",
+      "web.dev",
+      "blog.google"
+    ],
+    "youtube": [
+      "googlecloudtech",
+      "GoogleDevelopers",
+      "googledeepmind",
+      "GoogleforDevelopers"
+    ]
+  },
+  {
+    "id": "meta",
+    "name": "Meta",
+    "why": "Makes Llama, React and PyTorch's first versions.",
+    "sites": [
+      "ai.meta.com",
+      "engineering.fb.com",
+      "llama.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "why": "Makes TypeScript, VS Code and Azure.",
+    "sites": [
+      "microsoft.com",
+      "typescriptlang.org",
+      "code.visualstudio.com",
+      "microsoft.github.io"
+    ],
+    "youtube": [
+      "MicrosoftDeveloper",
+      "code"
+    ]
+  },
+  {
+    "id": "lenny-rachitsky",
+    "name": "Lenny Rachitsky",
+    "why": "Former Airbnb product lead. Runs the most read product newsletter and podcast.",
+    "sites": [
+      "lennysnewsletter.com"
+    ],
+    "youtube": [
+      "LennysPodcast"
+    ]
+  },
+  {
+    "id": "nngroup",
+    "name": "Nielsen Norman Group",
+    "why": "The reference research firm for user experience.",
+    "sites": [
+      "nngroup.com"
+    ],
+    "youtube": [
+      "NNgroup"
+    ]
+  },
+  {
+    "id": "svpg",
+    "name": "Marty Cagan, SVPG",
+    "why": "Author of Inspired and Transformed.",
+    "sites": [
+      "svpg.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "teresa-torres",
+    "name": "Teresa Torres",
+    "why": "Author of Continuous Discovery Habits.",
+    "sites": [
+      "producttalk.org"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "stripe",
+    "name": "Stripe",
+    "why": "Its API is the usual model for good API design.",
+    "sites": [
+      "stripe.com",
+      "stripe.dev"
+    ],
+    "youtube": [
+      "StripeDev"
+    ]
+  },
+  {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "why": "Makes Claude and created the Model Context Protocol.",
+    "sites": [
+      "anthropic.com",
+      "claude.com"
+    ],
+    "youtube": [
+      "anthropic-ai",
+      "claude"
+    ]
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "why": "Makes GPT and Codex.",
+    "sites": [
+      "openai.com"
+    ],
+    "youtube": [
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "deeplearning-ai",
+    "name": "DeepLearning.AI",
+    "why": "Andrew Ng's school. Its short courses are taught with the teams that build the tools.",
+    "sites": [
+      "deeplearning.ai",
+      "learn.deeplearning.ai"
+    ],
+    "youtube": [
+      "Deeplearningai"
+    ]
+  },
+  {
+    "id": "cmu-database",
+    "name": "Carnegie Mellon Database Group",
+    "why": "Andy Pavlo's group. The reference university course on databases.",
+    "sites": [
+      "cs.cmu.edu"
+    ],
+    "youtube": [
+      "CMUDatabaseGroup"
+    ]
+  },
+  {
+    "id": "postgresql",
+    "name": "PostgreSQL",
+    "why": "The official project.",
+    "sites": [
+      "postgresql.org"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "dbt",
+    "name": "dbt Labs",
+    "why": "Makes dbt and coined analytics engineering.",
+    "sites": [
+      "getdbt.com"
+    ],
+    "youtube": [
+      "dbt-labs"
+    ]
+  },
+  {
+    "id": "braintrust",
+    "name": "Braintrust",
+    "why": "Makes a widely used evaluation platform.",
+    "sites": [
+      "braintrust.dev"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "spotify",
+    "name": "Spotify (Confidence)",
+    "why": "Spotify's own experimentation platform. The site says more than 10,000 experiments a year and over 300 teams. It also publishes the courses made for its employees.",
+    "sites": [
+      "confidence.spotify.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "andrej-karpathy",
+    "name": "Andrej Karpathy",
+    "why": "Founding member of OpenAI, former director of AI at Tesla.",
+    "sites": [
+      "karpathy.ai",
+      "karpathy.github.io",
+      "karpathy.bearblog.dev"
+    ],
+    "youtube": [
+      "AndrejKarpathy"
+    ]
+  },
+  {
+    "id": "sebastian-raschka",
+    "name": "Sebastian Raschka",
+    "why": "Author of Build a Large Language Model (From Scratch).",
+    "sites": [
+      "sebastianraschka.com",
+      "magazine.sebastianraschka.com"
+    ],
+    "youtube": [
+      "SebastianRaschka"
+    ]
+  },
+  {
+    "id": "bytebytego",
+    "name": "Alex Xu, ByteByteGo",
+    "why": "Author of the System Design Interview books.",
+    "sites": [
+      "blog.bytebytego.com",
+      "bytebytego.com"
+    ],
+    "youtube": [
+      "ByteByteGo"
+    ]
+  },
+  {
+    "id": "hugging-face",
+    "name": "Hugging Face",
+    "why": "Maintains the libraries most open models are published with.",
+    "sites": [
+      "huggingface.co"
+    ],
+    "youtube": [
+      "HuggingFace"
+    ]
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "why": "Hosts most open source code and makes Copilot.",
+    "sites": [
+      "github.blog",
+      "docs.github.com",
+      "github.com"
+    ],
+    "youtube": [
+      "GitHub"
+    ]
+  },
+  {
+    "id": "ai-engineer",
+    "name": "AI Engineer conference",
+    "why": "The main conference for AI engineers. Talks are given by the people who built the systems.",
+    "sites": [
+      "ai.engineer"
+    ],
+    "youtube": [
+      "aiDotEngineer"
+    ]
+  },
+  {
+    "id": "hubspot",
+    "name": "HubSpot",
+    "why": "Public company that makes marketing and CRM software and publishes widely used marketing courses and guides.",
+    "sites": [
+      "hubspot.com"
+    ],
+    "youtube": [
+      "HubSpotMarketing",
+      "HubSpot"
+    ]
+  },
+  {
+    "id": "semrush",
+    "name": "Semrush",
+    "why": "Public company whose search and marketing research software and guides are widely used by marketers.",
+    "sites": [
+      "semrush.com"
+    ],
+    "youtube": [
+      "Semrush",
+      "SemrushAcademy"
+    ]
+  },
+  {
+    "id": "salesforce",
+    "name": "Salesforce",
+    "why": "Public company and the maker of one of the most used CRM and marketing platforms.",
+    "sites": [
+      "salesforce.com"
+    ],
+    "youtube": [
+      "salesforce"
+    ]
+  },
+  {
+    "id": "product-marketing-alliance",
+    "name": "Product Marketing Alliance",
+    "why": "A product marketing community and training body listed as a career resource by the Yale School of Management.",
+    "sites": [
+      "productmarketingalliance.com"
+    ],
+    "youtube": [
+      "ProductMarketingAlliance"
+    ]
+  },
+  {
+    "id": "april-dunford",
+    "name": "April Dunford",
+    "why": "Author of the positioning book Obviously Awesome, and a guest author on positioning in Lennys Newsletter.",
+    "sites": [
+      "aprildunford.com",
+      "aprildunford.substack.com"
+    ],
+    "youtube": [
+      "aprildunford"
+    ]
+  },
+  {
+    "id": "hootsuite",
+    "name": "Hootsuite",
+    "why": "A social media management company, in business since 2008, that publishes guides on social media marketing.",
+    "sites": [
+      "blog.hootsuite.com",
+      "hootsuite.com"
+    ],
+    "youtube": [
+      "hootsuite"
+    ]
+  },
+  {
+    "id": "buffer",
+    "name": "Buffer",
+    "why": "A social media scheduling company whose blog and guides are widely read by marketers.",
+    "sites": [
+      "buffer.com"
+    ],
+    "youtube": [
+      "buffer"
+    ]
+  },
+  {
+    "id": "mailchimp",
+    "name": "Intuit Mailchimp",
+    "why": "A large email marketing platform, owned by Intuit, that publishes marketing guides.",
+    "sites": [
+      "mailchimp.com"
+    ],
+    "youtube": [
+      "mailchimp"
+    ]
+  },
+  {
+    "id": "social-media-examiner",
+    "name": "Social Media Examiner",
+    "why": "A long running trade publication on social media marketing and host of the Social Media Marketing World conference.",
+    "sites": [
+      "socialmediaexaminer.com"
+    ],
+    "youtube": [
+      "socialmediaexaminer"
+    ]
+  },
+  {
+    "id": "surfside-ppc",
+    "name": "Surfside PPC",
+    "why": "A paid search teaching channel listed by SpyFu among its recommended Google Ads training options.",
+    "sites": [
+      "surfsideppc.com"
+    ],
+    "youtube": [
+      "Surfsideppc"
+    ]
+  },
+  {
+    "id": "ben-heath",
+    "name": "Ben Heath",
+    "why": "Founder of the agency Heath Media and a teacher of Meta ads, interviewed as a guest on business shows.",
+    "sites": [
+      "heathmedia.co.uk"
+    ],
+    "youtube": [
+      "BenHeath",
+      "BenHeathGoogleAds"
+    ]
+  },
+  {
+    "id": "search-engine-journal",
+    "name": "Search Engine Journal",
+    "why": "A search and paid search trade publication founded in 2003 by Loren Baker.",
+    "sites": [
+      "searchenginejournal.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "ipa",
+    "name": "IPA",
+    "why": "The UK trade body for advertising agencies, publisher of effectiveness research such as The Long and the Short of It.",
+    "sites": [
+      "ipa.co.uk"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "marketing-week",
+    "name": "Marketing Week",
+    "why": "Long established UK trade publication for marketers.",
+    "sites": [
+      "marketingweek.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "ehrenberg-bass",
+    "name": "Ehrenberg-Bass Institute",
+    "why": "Marketing science research centre led by Professor Byron Sharp, author of How Brands Grow.",
+    "sites": [
+      "marketingscience.info"
+    ],
+    "youtube": [
+      "EhrenbergBassInstitute"
+    ]
+  },
+  {
+    "id": "demandbase",
+    "name": "Demandbase",
+    "why": "A company that has built account-based marketing software for years and is covered for it by the trade publication MarTech.",
+    "sites": [
+      "demandbase.com"
+    ],
+    "youtube": [
+      "demandbase"
+    ]
+  },
+  {
+    "id": "ahrefs",
+    "name": "Ahrefs",
+    "why": "Singapore company whose search marketing software, research and free courses are widely used in SEO.",
+    "sites": [
+      "ahrefs.com"
+    ],
+    "youtube": [
+      "AhrefsCom",
+      "ahrefspodcast",
+      "AhrefsTutorials"
+    ]
+  },
+  {
+    "id": "martech",
+    "name": "MarTech",
+    "why": "A trade publication on marketing technology, from the publisher of Search Engine Land. Semrush bought both in 2024.",
+    "sites": [
+      "martech.org"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "amplitude",
+    "name": "Amplitude",
+    "why": "A public company that makes product analytics software and teaches analytics methods.",
+    "sites": [
+      "amplitude.com"
+    ],
+    "youtube": [
+      "Amplitude"
+    ]
+  },
+  {
+    "id": "mixpanel",
+    "name": "Mixpanel",
+    "why": "A long established product analytics company.",
+    "sites": [
+      "mixpanel.com"
+    ],
+    "youtube": [
+      "mixpanel"
+    ]
+  },
+  {
+    "id": "appsflyer",
+    "name": "AppsFlyer",
+    "why": "A large company in marketing attribution and measurement.",
+    "sites": [
+      "appsflyer.com"
+    ],
+    "youtube": [
+      "AppsFlyer"
+    ]
+  },
+  {
+    "id": "twilio",
+    "name": "Twilio",
+    "why": "A public company whose SendGrid service delivers email at very large scale.",
+    "sites": [
+      "twilio.com",
+      "sendgrid.com"
+    ],
+    "youtube": [
+      "twilio"
+    ]
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "why": "A large internet infrastructure company with a widely used learning center on email authentication.",
+    "sites": [
+      "cloudflare.com"
+    ],
+    "youtube": [
+      "Cloudflare",
+      "CloudflareDevelopers"
+    ]
+  },
+  {
+    "id": "klaviyo",
+    "name": "Klaviyo",
+    "why": "A public company that makes email and lifecycle marketing software.",
+    "sites": [
+      "klaviyo.com"
+    ],
+    "youtube": [
+      "Klaviyo"
+    ]
+  },
+  {
+    "id": "sprout-social",
+    "name": "Sprout Social",
+    "why": "A public social media management company that publishes research and guides.",
+    "sites": [
+      "sproutsocial.com"
+    ],
+    "youtube": [
+      "SproutSocial"
+    ]
+  },
+  {
+    "id": "cision",
+    "name": "Cision",
+    "why": "A large public relations software and news distribution company, owner of PR Newswire.",
+    "sites": [
+      "cision.com",
+      "prnewswire.com"
+    ],
+    "youtube": [
+      "Cision"
+    ]
+  },
+  {
+    "id": "muck-rack",
+    "name": "Muck Rack",
+    "why": "A company whose database and research on journalists is widely used in public relations.",
+    "sites": [
+      "muckrack.com"
+    ],
+    "youtube": [
+      "muckrack"
+    ]
+  },
+  {
+    "id": "ipr",
+    "name": "Institute for Public Relations",
+    "why": "A non profit research foundation on public relations.",
+    "sites": [
+      "instituteforpr.org"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "eventbrite",
+    "name": "Eventbrite",
+    "why": "A large event ticketing and management company that publishes guides for organisers.",
+    "sites": [
+      "eventbrite.com"
+    ],
+    "youtube": [
+      "eventbrite"
+    ]
+  },
+  {
+    "id": "msi",
+    "name": "Marketing Science Institute",
+    "why": "A research organisation that links marketing academics and companies.",
+    "sites": [
+      "msi.org"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "atlassian",
+    "name": "Atlassian",
+    "why": "Public software company behind Confluence and Jira, publisher of widely used team guides and templates.",
+    "sites": [
+      "atlassian.com"
+    ],
+    "youtube": [
+      "Atlassian"
+    ]
+  },
+  {
+    "id": "klue",
+    "name": "Klue",
+    "why": "A competitive intelligence and win loss company backed by large investors, reported on by the technology news site BetaKit.",
+    "sites": [
+      "klue.com"
+    ],
+    "youtube": [
+      "Klue"
+    ]
+  },
+  {
+    "id": "partnerstack",
+    "name": "PartnerStack",
+    "why": "A partner relationship management platform for software companies, acquired by AppDirect as reported by BetaKit.",
+    "sites": [
+      "partnerstack.com"
+    ],
+    "youtube": [
+      "partnerstack"
+    ]
+  },
+  {
+    "id": "cvent",
+    "name": "Cvent",
+    "why": "A large event management software company that publishes guides on events.",
+    "sites": [
+      "cvent.com"
+    ],
+    "youtube": [
+      "cvent"
+    ]
+  },
+  {
+    "id": "youtube-help",
+    "name": "YouTube and Google Ads Help",
+    "why": "The official help pages of YouTube and Google Ads, written by the company that runs both platforms.",
+    "sites": [
+      "support.google.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "tiktok-ads",
+    "name": "TikTok for Business Help",
+    "why": "The official advertising help pages of TikTok, a short video platform.",
+    "sites": [
+      "ads.tiktok.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "wipo",
+    "name": "World Intellectual Property Organization",
+    "why": "The United Nations agency for intellectual property, which publishes a magazine on copyright and AI.",
+    "sites": [
+      "wipo.int"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "european-commission",
+    "name": "European Commission",
+    "why": "The executive body of the European Union, which publishes the code of practice on labelling AI-generated content.",
+    "sites": [
+      "digital-strategy.ec.europa.eu"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "prowly",
+    "name": "Prowly",
+    "why": "A public relations software company that Semrush acquired in 2020, with guides for PR teams.",
+    "sites": [
+      "prowly.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "martin-fowler",
+    "name": "Martin Fowler and Thoughtworks",
+    "why": "Author of Refactoring. His site publishes reviewed articles by senior practitioners.",
+    "sites": [
+      "martinfowler.com"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "aws",
+    "name": "Amazon Web Services",
+    "why": "The largest cloud provider.",
+    "sites": [
+      "aws.amazon.com",
+      "amazon.science",
+      "docs.aws.amazon.com"
+    ],
+    "youtube": [
+      "amazonwebservices",
+      "AWSEventsChannel"
+    ]
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "why": "The official project.",
+    "sites": [
+      "python.org"
+    ],
+    "youtube": []
+  },
+  {
+    "id": "databricks",
+    "name": "Databricks",
+    "why": "Founded by the creators of Apache Spark.",
+    "sites": [
+      "databricks.com"
+    ],
+    "youtube": [
+      "Databricks"
+    ]
+  },
+  {
+    "id": "arize",
+    "name": "Arize AI",
+    "why": "Makes the Phoenix tracing and evaluation tool.",
+    "sites": [
+      "arize.com"
+    ],
+    "youtube": [
+      "arizeai"
+    ]
+  },
+  {
+    "id": "langfuse",
+    "name": "Langfuse",
+    "why": "Makes the main open source LLM tracing tool.",
+    "sites": [
+      "langfuse.com"
+    ],
+    "youtube": [
+      "langfuse"
+    ]
+  },
+  {
+    "id": "leaddev",
+    "name": "LeadDev",
+    "why": "Publisher and community for engineering leaders; runs the LDX3 conferences in London and New York and LeadDev Berlin.",
+    "sites": [
+      "leaddev.com"
+    ],
+    "youtube": [
+      "LeadDev"
+    ]
+  },
+  {
+    "id": "cio-com",
+    "name": "CIO.com",
+    "why": "Long running publication for chief information officers.",
+    "sites": [
+      "cio.com"
+    ],
+    "youtube": []
+  }
+]

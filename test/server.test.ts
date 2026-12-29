@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { request } from "node:http";
+import type { AddressInfo } from "node:net";
+import { test, type TestContext } from "node:test";
+import { createApp } from "../src/server.ts";
+import { Atlas } from "../src/store.ts";
+import { People } from "../src/people.ts";
+import { deadDb, FakeModel, posting, postings, tempDir, tempStore, testDb } from "./helpers.ts";
+
+async function open(t: TestContext, { hasKey = true, answers = [] as unknown[] } = {}) {
+  const root = tempStore(t).dir, atlas = new Atlas(root, { people: new People(testDb()) }), store = atlas.get(), me = (await store.createProfile({ name: "Me", jobs: ["ai-engineer"] })).id, model = new FakeModel(...answers);
+  const app = createApp({ atlas, model, hasKey, cap: 3, readBoards: async () => ({ maps: [postings()], failed: [], boards: 3 }) });
+  await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
+  t.after(() => { app.closeAllConnections(); return new Promise((r) => app.close(r)); });
+  const base = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
+  const post = (path: string, body: unknown, headers: Record<string, string> = {}) => fetch(base + path, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", origin: base, ...headers } });
+  return { store, model, base, post, me };
+}
+test("the page and its data are served, and no key ever leaves", async (t) => {
+  const { base } = await open(t);
+  const page = await fetch(base);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("content-security-policy")!, /default-src 'self'/);
+  const state = await (await fetch(base + "/api/state")).json();
+  assert.deepEqual([state.skills.length, state.postings.count, state.stale, state.ai.ready], [3, 120, false, true]);
+  assert.deepEqual(Object.keys(state.ai).sort(), ["cap", "ready", "spent"]);
+  assert.equal((await (await fetch(base + "/api/skills/rag/postings")).json()).list.length, 60);
+});
+test("files outside the public folder are never served", async (t) => {
+  const { base } = await open(t);
+  for (const path of ["/../.env", "/..%2f.env", "/%2e%2e/package.json", "/..%5c.env", "/js/../../src/server.ts"]) {
+    const status = await new Promise((r) => { const u = new URL(base); request({ host: u.hostname, port: u.port, path }, (res) => { res.resume(); r(res.statusCode); }).end(); });
+    assert.equal(status, 404, path);
+  }
+});
+test("other websites cannot change data or spend money", async (t) => {
+  const { store, base, post, me } = await open(t);
+  const body = { profile: me, id: "rag", status: "known" };
+  assert.equal((await post("/api/status", body, { origin: "https://evil.example" })).status, 403);
+  assert.equal((await post("/api/status", body, { "content-type": "text/plain" })).status, 403);
+  assert.equal((await fetch(base + "/api/status", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } })).status, 403);
+  const status = await new Promise((r) => { const u = new URL(base); request({ host: u.hostname, port: u.port, path: "/api/state", headers: { host: "evil.example" } }, (res) => { res.resume(); r(res.statusCode); }).end(); });
+  assert.equal(status, 403);
+  assert.deepEqual((await store.profile(me)).status, {});
+});
+test("marks are saved, wrong ones are refused with a clear message", async (t) => {
+  const { store, post, me } = await open(t);
+  assert.equal((await post("/api/status", { profile: me, id: "rag", status: "known" })).status, 200);
+  assert.equal((await store.profile(me)).status.rag.is, "known");
+  const bad = await post("/api/status", { profile: me, id: "ghost", status: "known" });
+  assert.equal(bad.status, 400);
+  assert.match((await bad.json()).message, /no skill "ghost"/);
+  assert.equal((await post("/api/route", { profile: me, hoursPerWeek: 0 })).status, 400);
+});
+test("without a key AI answers say so, and the rest works", async (t) => {
+  const { post, me } = await open(t, { hasKey: false });
+  const r = await post("/api/explain", { id: "rag", way: "simpler" });
+  assert.equal(r.status, 502);
+  assert.equal((await r.json()).trouble, "key");
+  assert.equal((await (await post("/api/route", { profile: me, hoursPerWeek: 5 })).json()).by, "demand");
+});
+test("the teacher streams, and keeps the conversation", async (t) => {
+  const { post, model } = await open(t, { answers: ["Think of a library."] });
+  const r = await post("/api/ask", { id: "rag", question: "Why?", history: [{ role: "assistant", content: "old" }, { role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "system", content: "bad" }] });
+  assert.equal(await r.text(), "Think of a library.");
+  assert.deepEqual(model.asked[0].history, [{ role: "user", content: "a" }, { role: "assistant", content: "b" }]);
+});
+test("an open page hears about a change made by another program, and about a refresh", async (t) => {
+  const { store, base, post } = await open(t), stop = new AbortController();
+  t.after(() => stop.abort());
+  const reader = (await fetch(base + "/api/events", { signal: stop.signal })).body!.pipeThrough(new TextDecoderStream()).getReader();
+  let heard = "";
+  const until = async (what: string) => { while (!heard.includes(what)) heard += (await reader.read()).value ?? ""; };
+  store.updateSkill("rag", { name: "RAG systems" });
+  await until('"type":"changed"');
+  assert.equal((await post("/api/refresh", {})).status, 202);
+  await until('"type":"refreshed"');
+  assert.match(heard, /"count":120/);
+});
+test("the general map holds no personal marks: they need a profile", async (t) => {
+  const { store, base, post, me } = await open(t);
+  const r = await post("/api/status", { id: "rag", status: "known" });
+  assert.deepEqual([r.status, (await r.json()).message.includes("Open a profile first")], [400, true]);
+  const other = (await (await post("/api/profile/new", { name: "Other" })).json()).id;
+  await post("/api/status", { profile: other, id: "rag", status: "learning" });
+  assert.deepEqual([(await store.profile(me)).status, (await store.profile(other)).status.rag.is], [{}, "learning"]);
+  const state = await (await fetch(base + "/api/state")).json();
+  assert.ok(state.skills.every((s: object) => !("status" in s)));
+  assert.equal((await post("/api/status", { profile: me, id: "rag", status: "proven" })).status, 400);
+});
+test("a pasted posting is kept as an offer of the profile, and only there", async (t) => {
+  const { store, post, me } = await open(t, { hasKey: false }), text = posting(1, "We build RAG systems in Python for customers. ").text.repeat(5);
+  assert.equal((await (await post("/api/posting", { text })).json()).offer, undefined);
+  const { offer } = await (await post("/api/posting", { profile: me, text, title: "Agent Engineer", company: "Acme" })).json();
+  assert.equal(offer, "agent-engineer-acme");
+  await post("/api/offer", { profile: me, id: offer, open: false });
+  assert.equal((await store.profile(me)).offers[0].open, false);
+  await post("/api/offer", { profile: me, id: offer, remove: true });
+  assert.deepEqual((await store.profile(me)).offers, []);
+});
+test("a profile is deleted only when its name is typed", async (t) => {
+  const { store, post, me } = await open(t);
+  assert.equal((await post("/api/person/delete", { profile: me, confirm: "yes" })).status, 400);
+  assert.equal((await post("/api/person/delete", { profile: me, confirm: "Me" })).status, 200);
+  assert.deepEqual(await store.profiles(), []);
+});
+test("the neighbour apps say what to do when they are not connected", async (t) => {
+  const { post, me } = await open(t);
+  for (const path of ["/api/tremplin/levels", "/api/resume/offers"]) assert.match((await (await post(path, { profile: me })).json()).message, /not connected.*\.env/);
+});
+test("a project and its articles open with their own profile only", async (t) => {
+  const { post, base, me } = await open(t, { hasKey: false }), other = (await (await post("/api/profile/new", { name: "Other" })).json()).id;
+  const project = await (await post("/api/project", { profile: me, name: "Clinic phone", description: "A phone assistant that answers with RAG over the documents of a clinic." })).json();
+  const list = (profile: string) => fetch(`${base}/api/articles?map=ai&profile=${profile}&goal=project:${me}:${project.id}`);
+  assert.deepEqual([(await list(me)).status, (await list(other)).status], [200, 403]);
+  const goals = async (profile: string) => (await (await fetch(`${base}/api/articles?profile=${profile}`)).json()).goals.map((g: { label: string }) => g.label);
+  assert.deepEqual([await goals(me), await goals(other)], [["AI Engineer", "Clinic phone"], ["AI Engineer"]]);
+  await post("/api/project/delete", { profile: me, id: project.id });
+  assert.deepEqual(await goals(me), ["AI Engineer"]);
+});
+test("without the database the general map is served, with a message for the profiles", async (t) => {
+  const app = createApp({ atlas: new Atlas(tempDir(t), { people: new People(deadDb()) }), model: new FakeModel(), hasKey: false, cap: 3 });
+  await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
+  t.after(() => { app.closeAllConnections(); app.close(); });
+  const state = await (await fetch(`http://127.0.0.1:${(app.address() as AddressInfo).port}/api/state`)).json();
+  assert.deepEqual([state.skills.length, state.people, /Docker Desktop/.test(state.database)], [3, [], true]);
+});
+test("the page adds a job that fits, refuses one that does not, and shows where the numbers come from", async (t) => {
+  const { post, base, me } = await open(t, { hasKey: false }), state = async () => (await (await fetch(`${base}/api/state`)).json()).profiles.find((p: any) => p.id === me);
+  const found = await (await post("/api/job/find", { name: "Cook" })).json();
+  assert.deepEqual([found.here.fits, found.elsewhere], [false, []]);
+  assert.equal((await post("/api/job/add", { profile: me, jobs: ["Cook"] })).status, 400);
+  const { added } = await (await post("/api/job/add", { profile: me, jobs: ["AI Developer"] })).json();
+  assert.deepEqual(added, ["my-ai-developer"]);
+  const job = (await state()).jobs.at(-1);
+  assert.deepEqual([job.own, job.postings, job.shares.rag, job.route.stops.length], [true, 120, 0.5, 3]);
+  const asked = async (q: string) => fetch(`${base}/api/skills/rag/postings?map=ai&job=${q}`);
+  assert.deepEqual([(await (await asked(`my-ai-developer&profile=${me}`)).json()).list.length, (await asked("my-ai-developer")).status], [60, 400]);
+  assert.equal((await fetch(`${base}/api/articles?map=ai&goal=job:${me}:my-ai-developer`)).status, 403);
+  assert.equal((await post("/api/route", { profile: me, job: "my-ai-developer", hoursPerWeek: 3 })).status, 200);
+  await post("/api/job/remove", { profile: me, id: "my-ai-developer" });
+  assert.deepEqual((await state()).jobs.map((j: any) => j.id), ["ai-engineer"]);
+});
+test("the switch links one person, and says what is missing", async (t) => {
+  const { base, post, me } = await open(t), state = async () => (await fetch(base + "/api/state")).json();
+  assert.match((await (await post("/api/sync", { profile: me })).json()).message, /Keep the three apps in step/);
+  assert.equal((await post("/api/link", { profile: me, on: true })).status, 200);
+  await post("/api/status", { profile: me, id: "rag", status: "known" });
+  const s = await state();
+  assert.deepEqual([s.people[0].linked, s.profiles[0].unsent.length, s.apps.tremplin], [true, 1, false]);
+  assert.match((await (await post("/api/sync", { profile: me })).json()).message, /not connected/);
+});

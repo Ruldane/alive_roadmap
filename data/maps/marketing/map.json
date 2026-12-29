@@ -1,0 +1,170 @@
+{
+  "id": "marketing",
+  "name": "Marketing",
+  "about": "Every job that makes a product known, wanted and chosen.",
+  "jobs": [
+    {
+      "id": "product-marketing-manager",
+      "name": "Product Marketing Manager",
+      "also": "PMM",
+      "titles": [
+        "product marketing",
+        "solutions marketing"
+      ]
+    },
+    {
+      "id": "growth-marketer",
+      "name": "Growth Marketer",
+      "also": "Performance and paid marketing manager",
+      "titles": [
+        "growth marketing",
+        "performance marketing",
+        "growth manager",
+        "growth lead",
+        "paid media",
+        "paid marketing",
+        "paid search",
+        "paid social",
+        "digital marketing",
+        "inbound growth",
+        "=SEO"
+      ]
+    },
+    {
+      "id": "demand-generation-manager",
+      "name": "Demand Generation Manager",
+      "also": "Campaign and ABM manager",
+      "titles": [
+        "demand gen*",
+        "demand creation",
+        "campaign*",
+        "account based",
+        "integrated marketing"
+      ]
+    },
+    {
+      "id": "field-marketing-manager",
+      "name": "Field and Event Marketer",
+      "also": "Regional marketing, events",
+      "titles": [
+        "field marketing",
+        "regional marketing",
+        "event*marketing",
+        "events marketing",
+        "field event*",
+        "event marketing",
+        "events manager",
+        "event manager"
+      ]
+    },
+    {
+      "id": "content-brand-marketer",
+      "name": "Content and Brand Marketer",
+      "also": "Content strategist, brand manager",
+      "titles": [
+        "content marketing",
+        "content strateg*",
+        "brand marketing",
+        "brand manager",
+        "brand lead",
+        "copywriter",
+        "editorial",
+        "content lead",
+        "content manager",
+        "content producer"
+      ]
+    },
+    {
+      "id": "social-community-manager",
+      "name": "Social and Community Manager",
+      "also": "Social media lead",
+      "titles": [
+        "social media",
+        "community manager",
+        "community lead",
+        "social content",
+        "social lead",
+        "influencer*"
+      ]
+    },
+    {
+      "id": "communications-manager",
+      "name": "Communications Manager",
+      "also": "PR manager",
+      "titles": [
+        "communications",
+        "public relations",
+        "=PR manager"
+      ]
+    },
+    {
+      "id": "lifecycle-marketer",
+      "name": "Lifecycle Marketer",
+      "also": "CRM and email marketer",
+      "titles": [
+        "lifecycle",
+        "=CRM",
+        "email marketing",
+        "retention marketing"
+      ]
+    },
+    {
+      "id": "marketing-operations-analyst",
+      "name": "Marketing Operations and Analytics",
+      "also": "Marketing technologist, marketing analyst",
+      "titles": [
+        "marketing op*",
+        "marketing analytics",
+        "marketing science",
+        "marketing technology",
+        "marketing strategy",
+        "marketing data"
+      ]
+    },
+    {
+      "id": "partner-customer-marketer",
+      "name": "Partner and Customer Marketer",
+      "also": "Customer advocacy",
+      "titles": [
+        "partner marketing",
+        "customer marketing",
+        "customer advocacy",
+        "developer marketing"
+      ]
+    },
+    {
+      "id": "marketing-leader",
+      "name": "Head of Marketing",
+      "also": "Marketing director, CMO",
+      "titles": [
+        "head of marketing",
+        "head of growth",
+        "head of product marketing",
+        "director of marketing",
+        "director, marketing",
+        "director, product marketing",
+        "director of product marketing",
+        "marketing director",
+        "vp marketing",
+        "vp, marketing",
+        "vp of marketing",
+        "vice president, marketing",
+        "=CMO"
+      ]
+    }
+  ],
+  "not": [
+    "account executive",
+    "engineer*",
+    "scientist",
+    "designer",
+    "counsel",
+    "legal",
+    "recruit*",
+    "sales development",
+    "developer advocate",
+    "product manager",
+    "moderation",
+    "policy manager"
+  ]
+}

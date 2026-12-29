@@ -1,0 +1,3705 @@
+{
+ "on": "2026-12-24",
+ "companies": [
+  "Airbnb",
+  "Anthropic",
+  "Anyscale",
+  "Arize AI",
+  "Asana",
+  "AssemblyAI",
+  "Baseten",
+  "Braintrust",
+  "Brex",
+  "Cloudflare",
+  "Cognition",
+  "Cohere",
+  "CoreWeave",
+  "Crusoe",
+  "Databricks",
+  "Datadog",
+  "Decagon",
+  "Deepgram",
+  "Dropbox",
+  "Duolingo",
+  "Dust",
+  "Elastic",
+  "Figma",
+  "Fin",
+  "GitLab",
+  "Glean",
+  "Harvey",
+  "Instacart",
+  "Labelbox",
+  "Lambda",
+  "LangChain",
+  "Legora",
+  "Linear",
+  "LiveKit",
+  "Lovable",
+  "Lyft",
+  "Modal",
+  "MongoDB",
+  "Notion",
+  "Okta",
+  "OpenAI",
+  "Perplexity",
+  "Pinterest",
+  "Ramp",
+  "Reddit",
+  "Replit",
+  "Robinhood",
+  "Samsara",
+  "Scale AI",
+  "Sentry",
+  "Sierra",
+  "Snorkel AI",
+  "Snowflake",
+  "Stripe",
+  "Suno",
+  "Supabase",
+  "Synthesia",
+  "Temporal",
+  "Together AI",
+  "Twilio",
+  "Veeva",
+  "Waymo",
+  "Writer",
+  "n8n"
+ ],
+ "skills": {
+  "sql": "0a4c4bcd11c6",
+  "product-metrics": "a6854be43275",
+  "experimentation": "4940bc5f550d",
+  "llm-fundamentals": "33e833738690",
+  "prompt-engineering": "f195453a498b",
+  "technical-writing": "6f87f3e4df9f",
+  "stakeholder-management": "34947c539ffd"
+ },
+ "list": [
+  {
+   "a": 0,
+   "c": 37,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 1,
+   "c": 11,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 1,
+   "c": 11,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 1,
+   "c": 30,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 1,
+   "c": 62,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 1,
+   "c": 53,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 1,
+   "c": 9,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 1,
+   "c": 24,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 2,
+   "c": 29,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    2,
+    5
+   ]
+  },
+  {
+   "a": 2,
+   "c": 15,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 3,
+   "c": 52,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 3,
+   "c": 11,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    2
+   ]
+  },
+  {
+   "a": 3,
+   "c": 56,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 3,
+   "c": 58,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 5,
+   "c": 43,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 5,
+   "c": 43,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 5,
+   "c": 43,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    0,
+    5
+   ]
+  },
+  {
+   "a": 6,
+   "c": 54,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 6,
+   "c": 36,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 6,
+   "c": 36,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 6,
+   "c": 36,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 6,
+   "c": 36,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 6,
+   "c": 46,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 6,
+   "c": 0,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0
+   ]
+  },
+  {
+   "a": 7,
+   "c": 52,
+   "r": [
+    "demand-generation-manager",
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 7,
+   "c": 33,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 7,
+   "c": 22,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    2
+   ]
+  },
+  {
+   "a": 7,
+   "c": 22,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 7,
+   "c": 59,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 7,
+   "c": 15,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 7,
+   "c": 0,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    1,
+    6
+   ]
+  },
+  {
+   "a": 7,
+   "c": 0,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 7,
+   "c": 21,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 7,
+   "c": 39,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 7,
+   "c": 19,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 8,
+   "c": 43,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 8,
+   "c": 56,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    1,
+    2
+   ]
+  },
+  {
+   "a": 8,
+   "c": 40,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 8,
+   "c": 56,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 8,
+   "c": 52,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 8,
+   "c": 33,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 8,
+   "c": 2,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 8,
+   "c": 38,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 8,
+   "c": 15,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 9,
+   "c": 30,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 9,
+   "c": 16,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 9,
+   "c": 1,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 9,
+   "c": 22,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 9,
+   "c": 42,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 9,
+   "c": 44,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": []
+  },
+  {
+   "a": 9,
+   "c": 15,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    1,
+    3,
+    6
+   ]
+  },
+  {
+   "a": 9,
+   "c": 39,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 9,
+   "c": 14,
+   "r": [
+    "communications-manager",
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 10,
+   "c": 32,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 10,
+   "c": 45,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 10,
+   "c": 53,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    3
+   ]
+  },
+  {
+   "a": 10,
+   "c": 53,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    3,
+    6
+   ]
+  },
+  {
+   "a": 10,
+   "c": 9,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 11,
+   "c": 11,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 12,
+   "c": 53,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 13,
+   "c": 57,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 13,
+   "c": 7,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 13,
+   "c": 23,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 13,
+   "c": 60,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 52,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 33,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 7,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 14,
+   "c": 31,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 14,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 1,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 1,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 14,
+   "c": 1,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    2,
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 14,
+   "c": 53,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 14,
+   "c": 44,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 14,
+   "c": 14,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 14,
+   "c": 14,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 14,
+   "c": 14,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 14,
+   "c": 14,
+   "r": [
+    "marketing-leader"
+   ],
+   "s": []
+  },
+  {
+   "a": 14,
+   "c": 14,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 15,
+   "c": 45,
+   "r": [
+    "content-brand-marketer",
+    "social-community-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 15,
+   "c": 22,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 15,
+   "c": 53,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 15,
+   "c": 21,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 15,
+   "c": 27,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 15,
+   "c": 27,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 15,
+   "c": 4,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 15,
+   "c": 14,
+   "r": [
+    "marketing-leader"
+   ],
+   "s": []
+  },
+  {
+   "a": 15,
+   "c": 35,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 16,
+   "c": 22,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 16,
+   "c": 53,
+   "r": [
+    "growth-marketer",
+    "lifecycle-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 16,
+   "c": 46,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    2
+   ]
+  },
+  {
+   "a": 17,
+   "c": 40,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": []
+  },
+  {
+   "a": 17,
+   "c": 29,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 17,
+   "c": 54,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    1
+   ]
+  },
+  {
+   "a": 19,
+   "c": 1,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 19,
+   "c": 39,
+   "r": [
+    "product-marketing-manager",
+    "marketing-leader"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 20,
+   "c": 43,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 20,
+   "c": 41,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 20,
+   "c": 2,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 20,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 20,
+   "c": 9,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0
+   ]
+  },
+  {
+   "a": 20,
+   "c": 18,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 20,
+   "c": 44,
+   "r": [
+    "growth-marketer",
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 21,
+   "c": 50,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0
+   ]
+  },
+  {
+   "a": 21,
+   "c": 26,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 21,
+   "c": 29,
+   "r": [
+    "product-marketing-manager",
+    "marketing-leader"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 21,
+   "c": 0,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 21,
+   "c": 8,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 22,
+   "c": 52,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 22,
+   "c": 33,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "a": 22,
+   "c": 49,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 22,
+   "c": 55,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 22,
+   "c": 1,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    2
+   ]
+  },
+  {
+   "a": 22,
+   "c": 53,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 22,
+   "c": 18,
+   "r": [
+    "demand-generation-manager",
+    "partner-customer-marketer"
+   ],
+   "s": [
+    1,
+    5
+   ]
+  },
+  {
+   "a": 22,
+   "c": 0,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 22,
+   "c": 24,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 23,
+   "c": 63,
+   "r": [
+    "product-marketing-manager",
+    "marketing-leader"
+   ],
+   "s": [
+    2,
+    6
+   ]
+  },
+  {
+   "a": 23,
+   "c": 63,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 23,
+   "c": 1,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 23,
+   "c": 1,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 23,
+   "c": 46,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 23,
+   "c": 18,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 24,
+   "c": 42,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 24,
+   "c": 9,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 24,
+   "c": 8,
+   "r": [
+    "demand-generation-manager",
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 28,
+   "c": 41,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 28,
+   "c": 41,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 29,
+   "c": 29,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 18,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 18,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 39,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 39,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 47,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 21,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 29,
+   "c": 47,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 30,
+   "c": 10,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 30,
+   "c": 10,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 30,
+   "c": 17,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    3,
+    5
+   ]
+  },
+  {
+   "a": 30,
+   "c": 10,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 30,
+   "c": 31,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 30,
+   "c": 43,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 30,
+   "c": 10,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 30,
+   "c": 12,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 30,
+   "c": 60,
+   "r": [
+    "demand-generation-manager",
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 30,
+   "c": 60,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 31,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 31,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 31,
+   "c": 61,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 31,
+   "c": 8,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 32,
+   "c": 1,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 33,
+   "c": 39,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 34,
+   "c": 52,
+   "r": [
+    "demand-generation-manager",
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 34,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 34,
+   "c": 6,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 34,
+   "c": 40,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 34,
+   "c": 46,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 10,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 43,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 35,
+   "c": 62,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 22,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 42,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 37,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 37,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 53,
+   "r": [
+    "demand-generation-manager",
+    "field-marketing-manager",
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 18,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 21,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 35,
+   "c": 14,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 36,
+   "c": 38,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 36,
+   "c": 57,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 36,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 36,
+   "c": 28,
+   "r": [
+    "marketing-leader"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 36,
+   "c": 0,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 36,
+   "c": 0,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 37,
+   "c": 40,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 37,
+   "c": 45,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    2,
+    5
+   ]
+  },
+  {
+   "a": 37,
+   "c": 25,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 37,
+   "c": 47,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 37,
+   "c": 53,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 37,
+   "c": 59,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 37,
+   "c": 9,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 37,
+   "c": 14,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 37,
+   "c": 8,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 38,
+   "c": 13,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 38,
+   "c": 58,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 38,
+   "c": 47,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    5
+   ]
+  },
+  {
+   "a": 41,
+   "c": 26,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 41,
+   "c": 11,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 41,
+   "c": 1,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 41,
+   "c": 53,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 41,
+   "c": 35,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 42,
+   "c": 38,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 42,
+   "c": 43,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 42,
+   "c": 37,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 43,
+   "c": 47,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 43,
+   "c": 9,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0
+   ]
+  },
+  {
+   "a": 43,
+   "c": 0,
+   "r": [
+    "communications-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 43,
+   "c": 0,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 44,
+   "c": 10,
+   "r": [
+    "growth-marketer",
+    "social-community-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 44,
+   "c": 10,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 44,
+   "c": 10,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 44,
+   "c": 43,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 44,
+   "c": 10,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 44,
+   "c": 38,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 44,
+   "c": 17,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    3,
+    5
+   ]
+  },
+  {
+   "a": 44,
+   "c": 58,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 44,
+   "c": 23,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 45,
+   "c": 21,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 48,
+   "c": 5,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1,
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 48,
+   "c": 5,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "a": 48,
+   "c": 15,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 48,
+   "c": 0,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    6
+   ]
+  },
+  {
+   "a": 49,
+   "c": 20,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 49,
+   "c": 53,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 50,
+   "c": 31,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 50,
+   "c": 30,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2,
+    5
+   ]
+  },
+  {
+   "a": 50,
+   "c": 56,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 50,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 50,
+   "c": 30,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 50,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 51,
+   "c": 62,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 51,
+   "c": 7,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    2
+   ]
+  },
+  {
+   "a": 51,
+   "c": 62,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    2,
+    5
+   ]
+  },
+  {
+   "a": 52,
+   "c": 40,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 52,
+   "c": 58,
+   "r": [
+    "field-marketing-manager",
+    "social-community-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 52,
+   "c": 53,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 55,
+   "c": 34,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 55,
+   "c": 58,
+   "r": [
+    "field-marketing-manager",
+    "social-community-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 55,
+   "c": 58,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 55,
+   "c": 1,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 55,
+   "c": 47,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 55,
+   "c": 0,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 56,
+   "c": 6,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 56,
+   "c": 11,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 56,
+   "c": 52,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 56,
+   "c": 34,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 57,
+   "c": 48,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 57,
+   "c": 53,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    6
+   ]
+  },
+  {
+   "a": 57,
+   "c": 53,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 58,
+   "c": 1,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 59,
+   "c": 53,
+   "r": [
+    "marketing-leader"
+   ],
+   "s": [
+    1,
+    2
+   ]
+  },
+  {
+   "a": 59,
+   "c": 19,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 62,
+   "c": 54,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 62,
+   "c": 37,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 63,
+   "c": 26,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 63,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 63,
+   "c": 3,
+   "r": [
+    "growth-marketer",
+    "marketing-leader"
+   ],
+   "s": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "a": 64,
+   "c": 32,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 64,
+   "c": 16,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 64,
+   "c": 27,
+   "r": [
+    "content-brand-marketer",
+    "social-community-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 65,
+   "c": 4,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 66,
+   "c": 53,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 68,
+   "c": 14,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 69,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 69,
+   "c": 0,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 69,
+   "c": 19,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 70,
+   "c": 6,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 70,
+   "c": 31,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 70,
+   "c": 24,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 71,
+   "c": 38,
+   "r": [
+    "demand-generation-manager",
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    1,
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 71,
+   "c": 50,
+   "r": [
+    "growth-marketer",
+    "demand-generation-manager"
+   ],
+   "s": [
+    2,
+    6
+   ]
+  },
+  {
+   "a": 71,
+   "c": 52,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    0,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 71,
+   "c": 9,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 72,
+   "c": 10,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 72,
+   "c": 44,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    1,
+    5
+   ]
+  },
+  {
+   "a": 73,
+   "c": 11,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 74,
+   "c": 53,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 75,
+   "c": 30,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 78,
+   "c": 34,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 78,
+   "c": 54,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 78,
+   "c": 34,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 78,
+   "c": 14,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 79,
+   "c": 54,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 79,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 79,
+   "c": 1,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 79,
+   "c": 53,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 80,
+   "c": 36,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 80,
+   "c": 58,
+   "r": [
+    "field-marketing-manager",
+    "social-community-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 80,
+   "c": 15,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 81,
+   "c": 43,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    6
+   ]
+  },
+  {
+   "a": 83,
+   "c": 53,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 84,
+   "c": 39,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 84,
+   "c": 24,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 84,
+   "c": 8,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 86,
+   "c": 51,
+   "r": [
+    "marketing-leader"
+   ],
+   "s": [
+    2,
+    5
+   ]
+  },
+  {
+   "a": 87,
+   "c": 63,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 89,
+   "c": 15,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 90,
+   "c": 1,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0
+   ]
+  },
+  {
+   "a": 90,
+   "c": 60,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 91,
+   "c": 31,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 91,
+   "c": 40,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    2,
+    6
+   ]
+  },
+  {
+   "a": 92,
+   "c": 10,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 92,
+   "c": 10,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 93,
+   "c": 55,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 93,
+   "c": 16,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 93,
+   "c": 53,
+   "r": [
+    "content-brand-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 94,
+   "c": 25,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 94,
+   "c": 23,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 97,
+   "c": 52,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "a": 97,
+   "c": 53,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 97,
+   "c": 46,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 98,
+   "c": 52,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    2,
+    6
+   ]
+  },
+  {
+   "a": 98,
+   "c": 22,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 98,
+   "c": 53,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 99,
+   "c": 26,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 99,
+   "c": 53,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    1,
+    5
+   ]
+  },
+  {
+   "a": 99,
+   "c": 0,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 99,
+   "c": 39,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 100,
+   "c": 40,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1
+   ]
+  },
+  {
+   "a": 100,
+   "c": 39,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0,
+    2
+   ]
+  },
+  {
+   "a": 101,
+   "c": 43,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    5
+   ]
+  },
+  {
+   "a": 101,
+   "c": 1,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 104,
+   "c": 13,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    3,
+    6
+   ]
+  },
+  {
+   "a": 105,
+   "c": 53,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": [
+    4,
+    6
+   ]
+  },
+  {
+   "a": 106,
+   "c": 52,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 110,
+   "c": 54,
+   "r": [
+    "growth-marketer",
+    "social-community-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 111,
+   "c": 8,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2
+   ]
+  },
+  {
+   "a": 111,
+   "c": 60,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 113,
+   "c": 40,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 113,
+   "c": 41,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 114,
+   "c": 29,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 114,
+   "c": 40,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 118,
+   "c": 19,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    0
+   ]
+  },
+  {
+   "a": 119,
+   "c": 14,
+   "r": [
+    "communications-manager"
+   ],
+   "s": [
+    0,
+    6
+   ]
+  },
+  {
+   "a": 125,
+   "c": 15,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 126,
+   "c": 45,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "a": 126,
+   "c": 44,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    0,
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "a": 128,
+   "c": 30,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    2,
+    6
+   ]
+  },
+  {
+   "a": 134,
+   "c": 15,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 135,
+   "c": 41,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 140,
+   "c": 21,
+   "r": [
+    "product-marketing-manager",
+    "marketing-leader"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 140,
+   "c": 60,
+   "r": [
+    "marketing-leader"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 141,
+   "c": 50,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 146,
+   "c": 53,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 147,
+   "c": 41,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 148,
+   "c": 53,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 154,
+   "c": 0,
+   "r": [
+    "marketing-operations-analyst"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 155,
+   "c": 54,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 155,
+   "c": 54,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 155,
+   "c": 60,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 156,
+   "c": 40,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    0,
+    1
+   ]
+  },
+  {
+   "a": 161,
+   "c": 54,
+   "r": [
+    "growth-marketer"
+   ],
+   "s": []
+  },
+  {
+   "a": 161,
+   "c": 6,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 161,
+   "c": 14,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 161,
+   "c": 60,
+   "r": [
+    "lifecycle-marketer"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 162,
+   "c": 31,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 162,
+   "c": 41,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 162,
+   "c": 41,
+   "r": [
+    "growth-marketer",
+    "lifecycle-marketer"
+   ],
+   "s": [
+    0,
+    2
+   ]
+  },
+  {
+   "a": 168,
+   "c": 26,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    6
+   ]
+  },
+  {
+   "a": 170,
+   "c": 31,
+   "r": [
+    "field-marketing-manager"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 176,
+   "c": 41,
+   "r": [
+    "social-community-manager"
+   ],
+   "s": []
+  },
+  {
+   "a": 177,
+   "c": 32,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5
+   ]
+  },
+  {
+   "a": 178,
+   "c": 60,
+   "r": [
+    "product-marketing-manager"
+   ],
+   "s": [
+    5,
+    6
+   ]
+  },
+  {
+   "a": 181,
+   "c": 60,
+   "r": [
+    "partner-customer-marketer"
+   ],
+   "s": [
+    1,
+    6
+   ]
+  },
+  {
+   "a": 182,
+   "c": 14,
+   "r": [
+    "demand-generation-manager"
+   ],
+   "s": [
+    0,
+    1,
+    2,
+    5
+   ]
+  }
+ ]
+}

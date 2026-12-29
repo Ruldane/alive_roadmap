@@ -1,0 +1,14 @@
+node_modules/
+.env
+people.sql
+
+# personal, or made again by the app
+data/**/progress.json
+data/**/profiles.json
+data/**/settings.json
+data/**/proposals.json
+data/**/cache-postings.json
+data/**/history/
+data/**/*.tmp
+data/**/*.lock
+data/daily.log
