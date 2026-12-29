@@ -2,6 +2,7 @@
   "name": "ai-roadmap",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "A living map of the skills AI jobs ask for in 2026, with an MCP server.",
   "type": "module",
   "engines": {

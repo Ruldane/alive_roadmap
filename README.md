@@ -234,4 +234,6 @@ Start with [AGENTS.md](AGENTS.md): it gives the rules of the project, and says w
 
 To save the profiles: `docker compose exec db pg_dump -U roadmap roadmap > people.sql`. Careful, `docker compose down -v` deletes them all.
 
-The typefaces are Sofia Sans and JetBrains Mono, under the [SIL Open Font License](public/fonts/OFL.txt).
+## License
+
+The code is under the [MIT license](LICENSE). The typefaces, Sofia Sans and JetBrains Mono, are under the [SIL Open Font License](public/fonts/OFL.txt). The pages, videos and courses the maps link to, and the short quotes from them, belong to their authors.
