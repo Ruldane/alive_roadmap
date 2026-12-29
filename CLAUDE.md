@@ -19,6 +19,10 @@ The user talks about "my roadmap", an offer, a project, an article. Use the tool
 | a profile, or a job in their roadmap | `create_profile`, `find_job` when you are not sure of the map, `add_job` once per job, then `plan_job` with your own plan if they told you about themselves |
 | to change or remove something of theirs | `get_profile` for the ids, then `update_...`, `remove_job`, `delete_...`. Ask before a deletion |
 | a roadmap for a project, on any subject | `list_profiles`, `create_project`, `search_skills`, `draw_project` with your own map, then `add_project_link` for each station. Ask what is unclear before you draw |
+| a roadmap from a specification or a brief | read it, list its demands with their exact words, let them choose, then `create_project_from_document` with your own map |
+| to check what they understood | `get_explanation`, let them explain first, then `record_explanation` with their exact words |
+| to know where they stand, or a question that crosses jobs, projects and offers | `get_whole_picture`, and answer from it only |
+| what moved on the market for them | `get_letter`, then `write_letter` with your sentences around its facts |
 | fresh offers for their jobs | `list_openings`, then search the web and `suggest_opening`. The app opens the page and refuses what breaks a rule: look for another one then |
 | something to do now, "I have 30 minutes" | `get_session`, choose with them, `plan_session` with your reason, then `mark_session_step` when they say a step is done |
 | something to show for an offer | `read_offer_gaps`, let them choose two or three skills, then `create_project_from_offer` with your own map. Never claim more than they will build |

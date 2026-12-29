@@ -1,11 +1,12 @@
 // The six menus at the top, the person at the right, and the list of the open menu at the left.
-import { $, h, icon, toast } from "./dom.js";
+import { $, day, h, icon, toast } from "./dom.js";
 import { unread } from "./articles.js";
+import { isLetter, newLetter } from "./letter.js";
 import { long, sessionDay, ticked } from "./today.js";
 
 const MENUS = [["today", "Today", "clock"], ["maps", "Maps", "map-trifold"], ["jobs", "Jobs", "briefcase"], ["projects", "Projects", "compass-tool"], ["offers", "Offers", "buildings"], ["articles", "Articles", "newspaper"]];
 export function drawMenus(app) {
-  const news = { offers: app.openings.list.length, articles: unread(app) };
+  const news = { offers: app.openings.list.length, articles: unread(app) + (newLetter(app) ? 1 : 0) };
   $("#menus").replaceChildren(...MENUS.map(([id, label, name]) => h("button", { "data-menu": id, "aria-current": app.at.menu === id ? "page" : null, onclick: () => void app.go({ menu: id }) }, icon(name), h("span", {}, label), news[id] ? h("b", { "aria-label": `${news[id]} new` }, news[id] > 99 ? "99+" : news[id]) : null)));
 }
 
@@ -18,11 +19,18 @@ const done = (j) => (j.all ? `${j.known}/${j.all}` : "");
 const LISTS = {
   today: (app) => {
     const all = app.sessions.sessions, now = all.filter((s) => sessionDay(s) === "Today"), one = (s) => row({ on: app.at.id === String(s.id), name: s.name, note: `${sessionDay(s) === "Today" ? "" : `${sessionDay(s)}, `}${long(s.minutes)}`, count: `${ticked(s)}/${s.steps.length}`, click: () => void app.go({ id: String(s.id) }) });
-    return [app.human() ? add("Plan a session", app.at.id === "new", () => void app.go({ id: "new" })) : null, now.length ? group("Today", now.map(one)) : null, all.length > now.length ? group("Before", all.filter((s) => !now.includes(s)).map(one)) : null,
+    return [app.human() ? [add("Plan a session", app.at.id === "new", () => void app.go({ id: "new" })), row({ on: app.at.id === "ask", name: "Ask your map", click: () => void app.go({ id: "ask" }) })] : null, now.length ? group("Today", now.map(one)) : null, all.length > now.length ? group("Before", all.filter((s) => !now.includes(s)).map(one)) : null,
       all.length ? null : h("p.hint", {}, "Your sessions stay here, with what you finished.")];
   },
-  maps: (app) => [group("Fields", app.state.maps.map((m) => row({ on: m.id === app.at.map, name: m.name, note: `${m.jobs.length} jobs`, count: m.skills, click: () => void app.go({ map: m.id }) }))),
-    h("p.hint", {}, "One big map for each field. The skills and the numbers come from real job postings.")],
+  maps: (app) => {
+    const { at, state } = app, me = app.human(), jobs = (r) => r?.jobs.length ?? 0, of = (m) => me?.roadmaps.find((r) => r.map === m.id), one = (m, note, count) => row({ on: m.id === at.map, name: m.name, note, count, click: () => void app.go({ map: m.id }) });
+    if (!me) return [group("Fields", state.maps.map((m) => one(m, `${m.jobs.length} jobs`, m.skills))), h("p.hint", {}, "One big map for each field. The skills and the numbers come from real job postings.")];
+    // With a profile, the list is theirs: the fields of their jobs. The others stay one click away.
+    const mine = state.maps.filter((m) => jobs(of(m))), others = state.maps.filter((m) => !mine.includes(m)), fold = h("details.others", { open: !mine.length || others.some((m) => m.id === at.map) || app.unfolded }, h("summary", {}, mine.length ? "Other fields" : "Fields", icon("caret-down")), others.map((m) => one(m, "", m.skills)));
+    fold.addEventListener("toggle", () => { app.unfolded = fold.open; });
+    return [mine.length ? group(`${me.name}'s fields`, mine.map((m) => one(m, jobs(of(m)) === 1 ? of(m).jobs[0].name : `${jobs(of(m))} jobs you follow`, `${of(m).known}/${m.skills}`))) : null, others.length ? fold : null,
+      h("p.hint", {}, mine.length ? "The fields of the jobs you follow, with the skills you know on each map." : `${me.name} follows no job yet. Add one in Jobs, and its field comes here.`)];
+  },
   jobs: (app) => {
     const { at, state } = app, me = app.human(), jobs = me ? app.myJobs() : [], pick = (map, id) => () => void app.go({ map, id, ...(at.id === "add" ? { tab: "" } : {}) });
     if (!me) return [...state.maps.map((m) => group(m.name, m.jobs.map((j) => row({ on: at.map === m.id && at.id === j.id, name: j.name, count: j.postings, click: pick(m.id, j.id) })))), h("p.hint", {}, "The number is how many real postings were read for the job.")];
@@ -40,7 +48,8 @@ const LISTS = {
   articles: (app) => {
     const pick = (id, name) => row({ on: app.at.id === id, name, count: unread(app, id), click: () => void app.go({ id }) }), jobs = app.myJobs();
     if (!app.human()) return [group("Fields", app.state.maps.map((m) => pick(m.id, m.name))), h("p.hint", {}, "Open a profile to get articles for your own jobs and projects.")];
-    return [group("Everything", pick("", "All articles")), jobs.length ? group("Jobs", jobs.map((j) => pick(app.goal("job", j.map, j.id), j.name))) : null, app.projects.length ? group("Projects", app.projects.map((p) => pick(app.goal("project", "projects", p.id), p.name))) : null];
+    const { letters } = app.letters, fresh = newLetter(app), one = (l) => row({ on: app.at.id === `letter-${l.id}`, name: day(l.day), count: l === fresh ? "new" : "", click: () => void app.go({ id: `letter-${l.id}` }) });
+    return [group("Everything", pick("", "All articles")), group("Letters from the market", letters.length ? letters.slice(0, 6).map(one) : row({ on: isLetter(app.at.id), name: "Weekly letter", click: () => void app.go({ id: "letter" }) })), jobs.length ? group("Jobs", jobs.map((j) => pick(app.goal("job", j.map, j.id), j.name))) : null, app.projects.length ? group("Projects", app.projects.map((p) => pick(app.goal("project", "projects", p.id), p.name))) : null];
   },
 };
 let before = "";
@@ -54,6 +63,14 @@ export function drawSide(app) {
 const people = $("#people"), who = $("#who");
 people.addEventListener("beforetoggle", (e) => { if (e.newState !== "open") return; const r = who.getBoundingClientRect(); people.style.right = `${Math.max(8, innerWidth - r.right)}px`; people.style.top = `${r.bottom + 8}px`; });
 const shut = () => { if (people.matches(":popover-open")) people.hidePopover(); };
+// Light, dark, or like the computer ---------------------------------------------------------------------------------
+const LOOKS = [["light", "sun", "Light", ""], ["dark", "moon", "Dark", ""], ["system", "desktop", "System", "Follows this computer"]], looks = $("#looks"), now = $("#look");
+looks.addEventListener("beforetoggle", (e) => { if (e.newState !== "open") return; const r = now.getBoundingClientRect(); looks.style.right = `${Math.max(8, innerWidth - r.right)}px`; looks.style.top = `${r.bottom + 8}px`; });
+export function drawLook() {
+  const [, name, label] = LOOKS.find(([id]) => id === window.look.choice);
+  now.replaceChildren(icon(name)); now.setAttribute("aria-label", `Look of the page: ${label}`); now.title = `Look: ${label}`;
+  looks.replaceChildren(...LOOKS.map(([id, pic, title, note]) => h("button.row", { "data-look-is": id, "aria-current": id === window.look.choice ? "true" : null, onclick: () => { window.look.choice = id; looks.hidePopover(); drawLook(); } }, icon(pic), h("strong", {}, title), note ? h("span", {}, note) : null)));
+}
 let last = "";
 export function drawPeople(app) {
   const { state } = app, me = app.human(), key = JSON.stringify([state.people.map((p) => [p.id, p.name, p.roadmaps.map((r) => r.field)]), state.database, app.person, app.profile()?.waiting.length]);

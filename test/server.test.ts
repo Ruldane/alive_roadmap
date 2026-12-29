@@ -12,9 +12,9 @@ import { Projects } from "../src/projects.ts";
 import { deadDb, drawing, FakeModel, posting, postings, tempDir, tempStore, testDb } from "./helpers.ts";
 
 const noOffers: Sources = { read: async () => ({ offers: [], failed: [] }), rates: async () => ({}), page: async () => { throw new Error("no network in a test"); } };
-async function open(t: TestContext, { hasKey = true, answers = [] as unknown[], runner = async () => {}, sources = noOffers, neighbours = undefined as Neighbours | undefined }: { hasKey?: boolean; answers?: unknown[]; runner?: Runner; sources?: Sources; neighbours?: Neighbours } = {}) {
+async function open(t: TestContext, { hasKey = true, answers = [] as unknown[], runner = async () => {}, sources = noOffers, neighbours = undefined as Neighbours | undefined, withoutKey = new FakeModel() }: { hasKey?: boolean; answers?: unknown[]; runner?: Runner; sources?: Sources; neighbours?: Neighbours; withoutKey?: FakeModel } = {}) {
   const root = tempStore(t).dir, atlas = new Atlas(root, { people: new People(testDb()) }), store = atlas.get(), me = (await store.createProfile({ name: "Me", jobs: ["ai-engineer"] })).id, model = new FakeModel(...answers);
-  const app = createApp({ atlas, model, hasKey, cap: 3, readBoards: async () => ({ maps: [postings()], failed: [], boards: 3 }), runner, sources, neighbours });
+  const app = createApp({ atlas, model, hasKey, cap: 3, readBoards: async () => ({ maps: [postings()], failed: [], boards: 3 }), runner, sources, neighbours, withoutKey });
   await new Promise<void>((r) => app.listen(0, "127.0.0.1", r));
   t.after(() => { app.closeAllConnections(); return new Promise((r) => app.close(r)); });
   const base = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
@@ -200,4 +200,20 @@ test("the page plans a session for its own person, without a key too", async (t)
   const [s] = (await see(me)).sessions;
   assert.ok(s.id === id && s.steps[0].done && !("passed" in s));
   assert.equal((await post("/api/session/plan", { profile: me, minutes: 2 })).status, 400);
+});
+test("without a key, an explanation, a document and a question go through Claude Code", async (t) => {
+  const missing = (point: number) => ({ point, is: "missing", note: "Not said yet." }), text = "The club wants a site. Data must stay in PostgreSQL. ".repeat(6);
+  const withoutKey = new FakeModel({ points: [0, 1, 2, 3].map(missing), next: "Say what it is." }, { title: "Club", brief: "A site for a club.", weeks: null, needs: [{ name: "PostgreSQL", kind: "limit", quote: "Data must stay in PostgreSQL" }] }, { answer: "Python.", stations: ["ai/python"] });
+  const { base, post, me, model, atlas } = await open(t, { hasKey: false, withoutKey }), at = { map: "ai", profile: me };
+  assert.equal((await post("/api/explanation", { ...at, station: "ai/rag", text: "It finds the right pages and then answers with them." })).status, 200);
+  assert.equal((await (await fetch(`${base}/api/explanations?profile=${me}&station=ai/rag`)).json())[0].points.length, 4);
+  const read = await (await post("/api/document", { ...at, name: "club.txt", file: Buffer.from(text).toString("base64") })).json(); assert.deepEqual([read.needs.length, read.cut, read.text], [1, false, text.trim()]);
+  const { id } = await (await post("/api/project/from-document", { ...at, title: read.title, brief: read.brief, text: read.text, needs: read.needs, hoursPerWeek: 8 })).json(); assert.equal((await new Projects(atlas).get(me, id)).document?.asks[0].id, "postgresql");
+  assert.deepEqual((await (await post("/api/question", { ...at, question: "What first?" })).json()).stations.map((s: { name: string }) => s.name), ["Python"]);
+  assert.equal(model.asked.length, 0); assert.equal((await post("/api/document", { ...at, name: "a.exe", file: "AAAA" })).status, 400); assert.equal((await post("/api/letter", at)).status, 400, "one count only");
+  const state = await (await fetch(`${base}/api/letters?profile=${me}`)).json(); assert.deepEqual([state.ready, state.letters], [false, []]);
+});
+test("only a document may be large", async (t) => {
+  const { post, me } = await open(t, { hasKey: false }), big = "x".repeat(200_000), say = async (path: string, body: object) => (await (await post(path, { map: "ai", profile: me, ...body })).json()).message;
+  assert.match(await say("/api/question", { question: big }), /too long/); assert.match(await say("/api/document", { name: "a.exe", file: big }), /Choose a PDF/);
 });

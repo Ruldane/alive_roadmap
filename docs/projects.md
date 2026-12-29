@@ -23,9 +23,19 @@ A project can start from a fresh offer (`fresh:12`) or from one the person broug
 2. The person chooses up to five, and says how many weeks they have.
 3. Claude draws the map with the offer in front of it. Some stations teach, and use the field map where it has the skill. The others build, and say in `proves` what their result shows.
 
-`checkOffer` refuses a map when a chosen skill is shown by no station that builds something, when a station of a field map claims to prove one, or when the hours do not fit in the time (10% more is allowed). With an API key, Claude gets one more try with the reason.
+`checkAsks` refuses a map when a chosen skill is shown by no station that builds something, when a station of a field map claims to prove one, or when the hours do not fit in the time (10% more is allowed). With an API key, Claude gets one more try with the reason.
 
 The tab "The offer" says where each thing is shown. It counts one only when the person marks such a station as known. The project never says more than what is built, and it does not look for other offers. An offer has one project at a time.
+
+## From a document (`document.ts`)
+A specification, a brief or a course outline becomes a project that respects everything it demands.
+
+1. `readFile` takes the words out of a PDF, a Word file or a text file, 5 MB at most. A Word file is a zip: only its main part is opened. A PDF made of pictures is refused with a sentence that says so. The first 60,000 characters are kept, and the page says when the rest was left out.
+2. `findNeeds` asks Claude for the demands: something to deliver, a limit to respect, a date. Each one has its exact words, and one whose words are not in the document is dropped.
+3. The person keeps what counts, up to 20, and can add their own. They can give the weeks they have.
+4. Claude draws the map with the document in front of it, as for an offer. `checkAsks` refuses one that leaves a demand without a station that makes something. With weeks, the hours must fit too.
+
+The tab "The document" shows where each demand is answered. The text stays in the project, and the page does not get it again.
 
 ## What the code checks
 - Real lines, no station twice, nothing that waits for itself.

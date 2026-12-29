@@ -5,7 +5,7 @@
 | Real | Fake |
 |---|---|
 | files, locks, two programs at once | Anthropic (`fakeModel`: prepared answers) |
-| SQL, on PGlite: Postgres inside Node | web pages, job boards (prepared) |
+| SQL, on PGlite: Postgres inside Node | web pages, job boards (prepared). A test of the server also gives `withoutKey`, so that no route starts the real Claude Code |
 | the MCP server, over stdio with a real client | Tremplin, Resume Studio, GitHub, Claude Code |
 | the HTTP server | |
 

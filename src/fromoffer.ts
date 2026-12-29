@@ -59,8 +59,8 @@ export async function projectFromOffer(projects: Projects, openings: Openings, p
   if (lost.length) throw new RoadmapError(`This offer does not ask for: ${lost.join(", ")}. It asks for: ${o.asks.map((x) => x.id).join(", ") || "nothing the maps know"}.`);
   const twin = (await projects.list(person)).find((p) => p.offer?.ref === v.offer);
   if (twin) throw new RoadmapError(`This offer already has a project: "${twin.name}".`);
-  return projects.create(person, { description: `${at}: a small project that shows ${asks.map((x) => x.name).join(", ")}, in ${v.weeks} ${v.weeks === 1 ? "week" : "weeks"}.${v.idea ? `\n\n${v.idea}` : ""}`, hoursPerWeek: v.hoursPerWeek }, {
+  return projects.create(person, { description: `${at}: a small project that shows ${asks.map((x) => x.name).join(", ")}, in ${v.weeks} ${v.weeks === 1 ? "week" : "weeks"}.${v.idea ? `\n\n${v.idea}` : ""}`, hoursPerWeek: v.hoursPerWeek }, { offer: {
     ref: v.offer, title: o.title, company: o.company, ...(o.url ? { url: o.url } : {}), weeks: v.weeks,
     asks: asks.map(({ known: _, ...x }) => x), left: o.asks.filter((x) => !chosen.has(x.id) && !x.known).map((x) => x.name), ...(o.text ? { text: o.text } : {}),
-  });
+  } });
 }

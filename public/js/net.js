@@ -7,8 +7,10 @@ const EXTRA = ["#3b7a78", "#b0446a", "#4c5b6b"], DARK_TEXT = new Set(["#ffcd00",
 /** Colours for the lines of any other map, far enough from each other side by side. */
 const PALETTE = ["#0064b0", "#f28e42", "#00814f", "#c04191", "#ffcd00", "#62259d", "#cf2030", "#5bb9e0", "#8d5e2a", "#837902"];
 const HOME = "ai";
-export const colorOf = (id, i = 0, map = HOME) => (map === HOME ? COLORS[id] ?? EXTRA[i % EXTRA.length] : PALETTE[i % PALETTE.length]);
-export const inkOn = (color) => (DARK_TEXT.has(color) ? "#14203a" : "#fff");
+/** The same lines on a dark page: lighter, so that they stand out as much, and written on in dark. */
+const AT_NIGHT = { "#0064b0": "#4a9ee8", "#837902": "#b3a628", "#c04191": "#e07ab6", "#00814f": "#35b57c", "#62259d": "#ad84e6", "#cf2030": "#f0707c", "#8d5e2a": "#c9945a", "#3b7a78": "#5fb0ad", "#b0446a": "#e0809f", "#4c5b6b": "#93a5b8" }, LIFTED = new Set(Object.values(AT_NIGHT));
+export const colorOf = (id, i = 0, map = HOME) => { const c = map === HOME ? COLORS[id] ?? EXTRA[i % EXTRA.length] : PALETTE[i % PALETTE.length]; return document.documentElement.dataset.look === "dark" ? AT_NIGHT[c] ?? c : c; };
+export const inkOn = (color) => (DARK_TEXT.has(color) || LIFTED.has(color) ? "#14203a" : "#fff");
 
 const PATHS = {
   field: [[640, 150], [1150, 150], [1315, 315], [2960, 315]],

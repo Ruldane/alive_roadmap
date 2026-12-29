@@ -1,8 +1,10 @@
 // A project: any subject, in the person's own words. Claude draws its map; the person changes it and adds their own links.
 import { api, day, h, icon, link, toast } from "./dom.js";
+import { documentPage } from "./document.js";
 import { alert, busy, draft, forget, input, names, work } from "./kit.js";
 import { journey } from "./mine.js";
 import { heading, lessonParts, markButtons } from "./skill.js";
+import { explainIt } from "./teachback.js";
 
 const TYPE = { article: "Article", video: "Video", course: "Course", docs: "Docs" }, IDEAS = ["Cook simple French dishes at home", "Put a small web application online with Kubernetes", "Set up a customer database for a company, and document it"];
 export const isEmpty = (p) => !p.stations.length;
@@ -32,17 +34,17 @@ function offerPage(app, again) {
       h("button.go.large", { type: "submit", disabled: !!d.working || !d.asks.size }, d.working || "Make the project")] : null, alert(d.error),
     o.asks.length ? h("p.quiet", {}, "Claude reads the offer and draws the project in five to ten minutes. You can do something else meanwhile. It never says more than what you really build.") : h("button.btn", { type: "button", onclick: plain }, "Start a project"))];
 }
-/** What the offer asks for, and where the project shows it. */
-export function forOfferPage(app) {
-  const p = app.project(), o = p.offer, scene = app.scene(), done = (s) => ["known", "proven"].includes(s.status), by = (a) => p.stations.filter((s) => s.proves?.includes(a.id)), ready = o.asks.filter((a) => by(a).some(done)).length;
-  return [h("div.sheet.narrow", {}, h("h2.big", {}, o.title), h("p", {}, [o.company, `${o.weeks} ${o.weeks === 1 ? "week" : "weeks"} to finish`].filter(Boolean).join(", "), ". ", o.url ? link(o.url, {}, "Open the offer") : null),
-    h("p.sum", {}, h("strong", {}, ready === o.asks.length ? "You can show everything you chose." : `You can show ${ready} of the ${o.asks.length} things you chose.`), " One counts when you mark a station that builds it as known."),
-    h("ul.shows", {}, o.asks.map((a) => { const list = by(a); return h("li", { class: list.some(done) ? "yes" : "" }, h("h3", {}, a.name), a.quote ? h("q", {}, a.quote) : null, h("div.chips", {}, list.length ? list.map((s) => h("button.chip", { class: `chip ${s.status}`, style: { "--c": app.line(s.line, scene).color }, onclick: () => app.open("station", s.id) }, h("i", { "aria-hidden": "true" }), s.name)) : h("span.quiet", {}, "No station shows it any more."))); })),
-    o.left.length ? h("p.quiet", {}, `It also asks for ${names(o.left)}. This project does not show ${o.left.length === 1 ? "it" : "them"}.`) : null)];
+/** What the project was made from asks for, and where the map answers it. */
+export function originPage(app) {
+  const p = app.project(), o = p.offer, from = o ?? p.document, scene = app.scene(), done = (s) => ["known", "proven"].includes(s.status), by = (a) => p.stations.filter((s) => s.proves?.includes(a.id)), ready = from.asks.filter((a) => by(a).some(done)).length, all = from.asks.length;
+  return [h("div.sheet.narrow", {}, h("h2.big", {}, from.title), o ? h("p", {}, [o.company, `${o.weeks} ${o.weeks === 1 ? "week" : "weeks"} to finish`].filter(Boolean).join(", "), ". ", o.url ? link(o.url, {}, "Open the offer") : null) : p.document.weeks ? h("p", {}, `${p.document.weeks} ${p.document.weeks === 1 ? "week" : "weeks"} to finish.`) : null,
+    h("p.sum", {}, h("strong", {}, o ? (ready === all ? "You can show everything you chose." : `You can show ${ready} of the ${all} things you chose.`) : ready === all ? "Everything it demands is done." : `${ready} of its ${all} demands ${ready === 1 ? "is" : "are"} done.`), o ? " One counts when you mark a station that builds it as known." : " One counts when you mark a station that answers it as known."),
+    h("ul.shows", {}, from.asks.map((a) => { const list = by(a); return h("li", { class: list.some(done) ? "yes" : "" }, h("h3", {}, a.name), a.quote ? h("q", {}, a.quote) : null, h("div.chips", {}, list.length ? list.map((s) => h("button.chip", { class: `chip ${s.status}`, style: { "--c": app.line(s.line, scene).color }, onclick: () => app.open("station", s.id) }, h("i", { "aria-hidden": "true" }), s.name)) : h("span.quiet", {}, o ? "No station shows it any more." : "No station answers it any more."))); })),
+    o?.left.length ? h("p.quiet", {}, `It also asks for ${names(o.left)}. This project does not show ${o.left.length === 1 ? "it" : "them"}.`) : null)];
 }
 
 export function newPage(app, again) {
-  if (app.at.open && app.human()) return offerPage(app, again);
+  if (app.at.open && app.human()) return app.at.open === "document" ? documentPage(app, again) : offerPage(app, again);
   const me = app.human(), d = draft(app, "project", () => ({ description: "", hours: 8, person: "" }));
   if (app.state.database) return [h("p.warn", {}, app.state.database)];
   return [h("form.sheet.narrow.start", { onsubmit: (e) => { e.preventDefault(); void work(d, "Starting…", again, async () => {
@@ -54,7 +56,7 @@ export function newPage(app, again) {
     h("label", { for: "project-text" }, "What do you want to learn or build?", input(d, "description", { id: "project-text", rows: 6, minlength: 15, maxlength: 4000, required: true })),
     h("div.ideas", { role: "group", "aria-label": "Examples" }, IDEAS.map((x) => h("button.tag", { type: "button", onclick: () => { d.description = x; again(); document.getElementById("project-text")?.focus(); } }, x))),
     h("div.line", {}, me ? null : h("label", { for: "project-person" }, "Your name", input(d, "person", { id: "project-person", maxlength: 40, required: true, autocomplete: "off" })), h("label.short", { for: "project-hours" }, "Hours a week", input(d, "hours", { id: "project-hours", type: "number", min: 1, max: 80, required: true }))),
-    h("button.go.large", { type: "submit", disabled: !!d.working }, d.working || "Make my roadmap"), alert(d.error),
+    h("div.two", {}, h("button.go.large", { type: "submit", disabled: !!d.working }, d.working || "Make my roadmap"), me ? h("button.btn", { type: "button", id: "from-document", onclick: () => void app.go({ id: "new", tab: "", open: "document" }) }, icon("file-text"), "Start from a document") : null), alert(d.error),
     h("p.quiet", {}, `Claude draws a map for it, with a short lesson and two or three sources for each station. ${app.state.ai.ready ? "" : "Claude Code does it with your subscription. "}It takes five to ten minutes, and you can do something else meanwhile. Your text stays on this computer and with Claude: it is never put in a web search.`))];
 }
 /** Before there is a map: what Claude is doing, or why it stopped. */
@@ -84,7 +86,7 @@ export function stationPanel(app, again) {
   return [
     heading(l, s.name, lesson.summary, `Stop ${at + 1} of ${p.stations.length}, ${s.hours} hours`),
     s.status === "proven" ? h("p.gold", {}, h("i", { "aria-hidden": "true" }), h("span", {}, h("strong", {}, "Proven. "), `On the ${s.field} map.`)) : markButtons(s.status, mark),
-    h("section", {}, h("h3", {}, "In this project"), h("p", {}, s.why), s.proves?.length && p.offer ? h("p.quiet", {}, `It shows ${names(p.offer.asks.filter((a) => s.proves.includes(a.id)).map((a) => a.name))} to ${p.offer.company || "the company"}.`) : null),
+    h("section", {}, h("h3", {}, "In this project"), h("p", {}, s.why), s.proves?.length && p.offer ? h("p.quiet", {}, `It shows ${names(p.offer.asks.filter((a) => s.proves.includes(a.id)).map((a) => a.name))} to ${p.offer.company || "the company"}.`) : s.proves?.length && p.document ? h("p.quiet", {}, `It answers: ${names(p.document.asks.filter((a) => s.proves.includes(a.id)).map((a) => a.name))}.`) : null),
     h("section", {}, h("h3", {}, "What it is"), h("p", {}, lesson.what)),
     h("section", {}, h("h3", {}, "What to learn"), h("ol.track", { style: { "--c": l.color, "--on": l.ink } }, lesson.learn.map((x) => h("li", {}, h("strong", {}, x))))),
     h("section", {}, h("h3", {}, "Sources"),
@@ -94,6 +96,7 @@ export function stationPanel(app, again) {
         h("div.wide.two", {}, h("button.go", { type: "submit", disabled: !!d.working }, d.working || "Add it"), h("button.btn", { type: "button", onclick: shut }, "Cancel")), alert(d.error))
         : h("div.two", {}, h("button.btn", { id: "add-link", onclick: () => { d.adding = true; again(); document.getElementById("link-url")?.focus(); } }, icon("plus"), "Add a link"), p.work ? null : h("button.btn", { id: "find-more", onclick: async () => { if (await rebuild(app, p, s.id)) toast("Claude is looking for more sources."); } }, icon("magnifying-glass"), "Find more"))),
     ...lessonParts(lesson),
+    explainIt(app, `projects/${p.id}/${s.id}`, s.name, ["known", "proven"].includes(s.status) ? null : () => mark("known")),
     s.from ? h("section", {}, h("h3", {}, `Also on the ${s.field} map`), h("p", {}, "The same skill, with a source for every point, the teacher and the proof. What you mark in one place counts in the other."), h("button.btn", { onclick: () => void app.go({ menu: "maps", map, open: skill, tab: "" }) }, "Open it there")) : null,
     near(s.needs, "Learn first"), near(p.stations.filter((x) => x.needs.includes(s.id)).map((x) => x.id), "Leads to"),
     h("section", {}, d.sure ? h("div.two", {}, h("button.go.danger", { onclick: async () => { if (await act(app, "/api/project/station/remove", { station: s.id }, `${s.name} is removed.`)) app.close(); } }, "Remove this station"), h("button.btn", { onclick: () => { d.sure = false; again(); } }, "Keep it")) : h("button.btn", { onclick: () => { d.sure = true; again(); } }, icon("trash"), "Remove this station…")),

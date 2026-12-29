@@ -9,6 +9,7 @@
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sofia-sans-semi-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
@@ -19,8 +20,10 @@
     <input id="find" type="search" placeholder="Find a skill" autocomplete="off" aria-label="Find a skill" aria-controls="hits" aria-expanded="false" role="combobox">
     <ul id="hits" role="listbox" aria-label="Skills found" hidden></ul>
   </div>
+  <button id="look" class="look-now" popovertarget="looks"></button>
   <button id="who" class="who" popovertarget="people"></button>
 </header>
+<div id="looks" class="menu small" popover></div>
 <div id="people" class="menu" popover></div>
 <div class="body">
   <nav id="side" class="side" aria-label="List"></nav>

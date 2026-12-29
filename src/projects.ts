@@ -25,7 +25,7 @@ export const NewStation = z.object({
   why: text(300).describe("One sentence: what it is for in this project."),
   from: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/).optional().describe("Only when a field map has this very station: \"map/skill\", such as \"ai/kubernetes\". Its lesson and sources are used, so leave `lesson` out."),
   lesson: StationLesson.optional().describe("Needed without `from`."),
-  proves: z.array(z.string().max(120)).max(8).optional().describe("Only in a project made from an offer: ids of what the offer asks for and that the result of this station shows. Only on a station where something is built, so never with `from`."),
+  proves: z.array(z.string().max(120)).max(12).optional().describe("Only in a project made from an offer or a document: ids of what it asks for and that the result of this station shows or respects. Only on a station where something is made, so never with `from`."),
 });
 export const Drawing = z.object({
   name: text(60).optional().describe("A short name for the project, when it has none."),
@@ -44,11 +44,13 @@ export type Link = { url: string; title: string; type: "article" | "video" | "co
 export type Station = { id: string; name: string; line: string; needs: string[]; hours: number; why: string; from?: string; lesson?: z.infer<typeof StationLesson>; proves?: string[]; links: Link[]; is?: Marked; on?: string };
 /** What an offer asks for: a station of a field map (`ai/rag`), or a name of its own. */
 export type Ask = { id: string; name: string; need: Need["need"]; quote?: string };
+/** The document a project was made from, and what it demands. The text stays on this computer and with Claude. */
+export type ForDocument = { title: string; weeks?: number; asks: (Ask & { kind: "result" | "limit" | "date" })[]; text?: string };
 /** The offer a project was made from. `left`: what it also asks for and that the project does not show. */
 export type ForOffer = { ref: string; title: string; company: string; url?: string; weeks: number; asks: Ask[]; left: string[]; text?: string };
 export type Project = {
   id: string; name: string; description: string; hoursPerWeek: number; created: string; made: string | null; summary: string; job?: string;
-  lines: { id: string; name: string }[]; stations: Station[]; work: { step: string; since: string } | null; problem?: string; offer?: ForOffer;
+  lines: { id: string; name: string }[]; stations: Station[]; work: { step: string; since: string } | null; problem?: string; offer?: ForOffer; document?: ForDocument;
 };
 export type Owned = Project & { person: string };
 
@@ -73,17 +75,17 @@ export function toStations(atlas: Atlas, d: z.infer<typeof Drawing>, old: Statio
   out.forEach(visit);
   return order;
 }
-/** A project made from an offer ends with something to show. Each thing asked for is shown by a station where something is built, and all of it fits in the time there is. */
-export function checkOffer(offer: ForOffer, stations: Station[], hoursPerWeek: number): void {
-  const ids = new Set(offer.asks.map((a) => a.id)), named = offer.asks.map((a) => a.id).join(", "), time = offer.weeks * hoursPerWeek, sum = stations.reduce((n, s) => n + s.hours, 0);
+/** What a project was made from holds it: each thing asked for is shown by a station where something is made, and all of it fits in the time there is. */
+export function checkAsks(of: "offer" | "document", { asks, weeks }: { asks: Ask[]; weeks?: number }, stations: Station[], hoursPerWeek: number): void {
+  const ids = new Set(asks.map((a) => a.id)), named = asks.map((a) => a.id).join(", "), time = (weeks ?? Infinity) * hoursPerWeek, sum = stations.reduce((n, s) => n + s.hours, 0);
   for (const s of stations) {
     const odd = s.proves?.find((id) => !ids.has(id));
-    if (odd) throw new RoadmapError(`"${s.name}" proves "${odd}", which was not chosen from this offer. Chosen: ${named}.`);
-    if (s.from && s.proves) throw new RoadmapError(`"${s.name}" is a station of a field map: it teaches. Put \`proves\` on a station of this project where something is built.`);
+    if (odd) throw new RoadmapError(`"${s.name}" proves "${odd}", which was not chosen from this ${of}. Chosen: ${named}.`);
+    if (s.from && s.proves) throw new RoadmapError(`"${s.name}" is a station of a field map: it teaches. Put \`proves\` on a station of this project where something is made.`);
   }
-  const bare = offer.asks.filter((a) => !stations.some((s) => s.proves?.includes(a.id)));
-  if (bare.length) throw new RoadmapError(`Nothing in this map shows: ${bare.map((a) => `${a.name} (${a.id})`).join(", ")}. Add it to \`proves\` on the station whose result shows it.`);
-  if (sum > time * 1.1) throw new RoadmapError(`This map takes ${sum} hours, and there are ${time}: ${offer.weeks} weeks at ${hoursPerWeek} hours. Make the project smaller.`);
+  const bare = asks.filter((a) => !stations.some((s) => s.proves?.includes(a.id)));
+  if (bare.length) throw new RoadmapError(`Nothing in this map ${of === "offer" ? "shows" : "answers"}: ${bare.map((a) => `${a.name} (${a.id})`).join(", ")}. Add it to \`proves\` on the station whose result shows it.`);
+  if (sum > time * 1.1) throw new RoadmapError(`This map takes ${sum} hours, and there are ${time}: ${weeks} weeks at ${hoursPerWeek} hours. Make the project smaller.`);
 }
 /** This computer and its network are not web pages. */
 export const local = (host: string) => /^(localhost|\[?::1\]?|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(local|localhost|internal)$|^\[?f[cde]|^[^.]+$/i.test(host);
@@ -133,14 +135,14 @@ export class Projects {
     if (!found) throw new RoadmapError(`There is no project "${ref}". Projects: ${all.map((p) => p.id).join(", ") || "none"}.`);
     return found;
   }
-  async create(person: string, input: unknown, offer?: ForOffer): Promise<Owned> {
+  async create(person: string, input: unknown, from: { offer?: ForOffer; document?: ForDocument } = {}): Promise<Owned> {
     const v = parse(NewProject, input), all = await this.list(person), name = v.name ?? firstWords(v.description);
     if (all.length >= MAX_PROJECTS) throw new RoadmapError(`${MAX_PROJECTS} projects is the limit. Delete one first.`);
     return this.db.tx(async (q) => {
       const ids = new Set((await q("select id from projects where person = $1", [person])).map((r) => r.id)), base = slug(name) || "project";
       let id = base;
       for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
-      const p: Project = { id, name, description: v.description, hoursPerWeek: v.hoursPerWeek, created: today(), made: null, summary: "", lines: [], stations: [], work: null, ...(offer ? { offer } : {}) };
+      const p: Project = { id, name, description: v.description, hoursPerWeek: v.hoursPerWeek, created: today(), made: null, summary: "", lines: [], stations: [], work: null, ...from };
       await q("insert into projects (person, id, data) values ($1, $2, $3)", [person, id, JSON.stringify(p)]);
       await this.tell(q);
       return { ...p, person };
@@ -173,10 +175,10 @@ export class Projects {
     const d = parse(Drawing, input);
     return this.change(person, id, (p) => {
       const stations = toStations(this.atlas, d, p.stations);
-      if (p.offer) checkOffer(p.offer, stations, p.hoursPerWeek);
+      for (const kind of ["offer", "document"] as const) if (p[kind]) checkAsks(kind, p[kind], stations, p.hoursPerWeek);
       p.stations = stations;
       const used = new Set(p.stations.map((s) => s.line));
-      Object.assign(p, { lines: d.lines.filter((l) => used.has(l.id)), summary: d.summary, made: today(), job: p.offer ? undefined : d.job, name: d.name && p.name === firstWords(p.description) ? d.name : p.name });
+      Object.assign(p, { lines: d.lines.filter((l) => used.has(l.id)), summary: d.summary, made: today(), job: p.offer || p.document ? undefined : d.job, name: d.name && p.name === firstWords(p.description) ? d.name : p.name });
       delete p.problem;
       if (p.work) p.work.step = "Looking for sources";
       return structuredClone(p);
@@ -229,8 +231,9 @@ export class Projects {
   private store(map: string): Store | null { return this.atlas.ids().includes(map) ? this.atlas.get(map) : null; }
   /** The project as the page and the tools show it: marks, lessons and sources of the field maps are read now, never copied. */
   view(p: Owned, profiles: Map<string, Profile[]>) {
-    const { text: _, ...offer } = p.offer ?? {} as ForOffer;
-    return { ...p, offer: p.offer ? offer : undefined, work: working(p) ? p.work : null, problem: p.work && !working(p) ? "Claude stopped before the end. Try again." : p.problem, stations: p.stations.map((s) => {
+    // The text it was made from is long, and stays where it is.
+    const bare = <T extends { text?: string }>(x: T | undefined) => { if (!x) return undefined; const { text: _, ...rest } = x; return rest; };
+    return { ...p, offer: bare(p.offer), document: bare(p.document), work: working(p) ? p.work : null, problem: p.work && !working(p) ? "Claude stopped before the end. Try again." : p.problem, stations: p.stations.map((s) => {
       const [map, id] = s.from?.split("/") ?? [], store = map ? this.store(map) : null, k = store?.roadmap().skills.find((x) => x.id === id), there = k ? statusIn(profiles.get(map)?.find((x) => x.id === p.person), id) : "unmarked", own = s.is ?? "unmarked", experts = new Map(store?.experts().map((e) => [e.id, e.name]));
       return { ...s, status: higher(there, own) ? there : own, ...(k ? { name: k.name, field: store!.info().name, lesson: k.lesson } : {}),
         sources: (k?.resources ?? []).filter((r) => r.checked.ok).slice(0, 6).map((r) => ({ url: r.url, title: r.title, type: r.type, by: experts.get(r.expert) ?? r.author ?? "", note: r.note, date: r.updated ?? r.published ?? null })) };

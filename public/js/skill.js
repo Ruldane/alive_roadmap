@@ -1,5 +1,6 @@
 // One station: the lesson, where each point is taught, the teacher, the proof, and who asks for it.
 import { api, count, day, h, link, month, pct, prose, spark, streamText, toast } from "./dom.js";
+import { explainIt } from "./teachback.js";
 import { alert, askAssistant, busy, chip, draft, input, noKey, work } from "./kit.js";
 
 const LEVEL = { 1: "Start here", 2: "Builds on the basics", 3: "Advanced" };
@@ -35,6 +36,7 @@ export function skillPanel(app) {
     more.length ? h("section.more", {}, h("h3", {}, "Read more"), h("p.quiet", {}, "To go further once the points above are clear."), h("ul.resources", {}, more.map((r) => resource(r, l)))) : null,
     app.profile() ? proof(app, s) : null,
     app.profile() ? course(app, s) : null,
+    explainIt(app, `${app.map}/${s.id}`, s.name, app.profile() && !app.has(s.id) ? () => app.setStatus(s.id, "known") : null),
     teacher(app, s),
     s.prereqs.length || after.length ? h("section", {}, s.prereqs.length ? [h("h3", {}, "Learn first"), h("div.chips", {}, s.prereqs.map((id) => chip(app, id)))] : null, after.length ? [h("h3", {}, "Leads to"), h("div.chips", {}, after.map((x) => chip(app, x.id)))] : null) : null,
     demand(app, s),

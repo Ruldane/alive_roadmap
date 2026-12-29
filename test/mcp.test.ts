@@ -42,7 +42,7 @@ test("the real program answers over stdio, reads the map without the database, a
 test("a client can read the map", async (t) => {
   const { client, call } = await connect(t);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 77);
+  assert.equal(tools.length, 83);
   assert.ok(tools.every((x) => x.description && x.annotations));
   assert.equal((await call("get_overview")).data.skills, 3);
   assert.deepEqual((await call("search_skills", { job: "ai-engineer" })).data.skills.map((s: { id: string; demand: string }) => [s.id, s.demand]), [["python", "100%"], ["rag", "50%"], ["evals", "25%"]]);
@@ -224,4 +224,15 @@ test("a session is chosen, planned and ticked through the tools", async (t) => {
   assert.ok((await call("mark_session_step", { session: session.id, step: 0 })).data.session.steps[0].done);
   assert.deepEqual((await call("get_session")).data.sessions[0].now, { learnt: 1, points: 4 });
   assert.match((await call("plan_session", { minutes: 30, station: "ai/ghost" })).text, /not one of the choices/);
+});
+test("a client can keep an explanation, start from a document, read the letter and the whole picture", async (t) => {
+  const { call, store } = await connect(t), me = (await store.createProfile({ name: "Robin", jobs: ["ai-engineer"] })).id, text = "The club wants a small site. Data must stay in PostgreSQL. It opens in March, on phones first. ".repeat(3);
+  const ready = (await call("get_explanation", { station: "ai/rag" })).data; assert.deepEqual([ready.points.length, ready.before], [4, []]);
+  const points = [{ point: 0, is: "clear", quote: "finds the right pages", note: "That is it." }, ...[1, 2, 3].map((point) => ({ point, is: "missing", note: "Not said yet." }))], said = { station: "ai/rag", text: "It finds the right pages and then answers with them.", next: "Say what comes after.", points };
+  assert.equal((await call("record_explanation", said)).data.kept.by, "assistant"); assert.match((await call("record_explanation", { ...said, points: [{ ...points[0], quote: "invented" }, ...points.slice(1)] })).text, /own words/);
+  const doc = { title: "Club", brief: "A site for a club.", text, needs: [{ name: "PostgreSQL", kind: "limit", quote: "Data must stay in PostgreSQL" }], hoursPerWeek: 8 }, made = (await call("create_project_from_document", doc)).data;
+  assert.deepEqual([made.project.made_from_document.untrusted_demands[0].id, made.project.made_from_document.untrusted_demands[0].answered_by], ["postgresql", []]); assert.ok(!JSON.stringify(made).includes("on phones first"), "the whole text stays in the database");
+  const letter = (await call("get_letter")).data; assert.ok(!letter.now && /^\d{4}/.test(letter.next_count)); assert.match((await call("write_letter")).text, /nothing to compare yet/);
+  const all = (await call("get_whole_picture")).data; assert.deepEqual([all.profile, all.fields[0].jobs[0].job, all.projects[0].project], ["Robin", "AI Engineer", "Club"]);
+  assert.equal((await call("change_settings", { letter: false })).data.letter, false); assert.equal((await store.profile(me)).status.rag, undefined);
 });

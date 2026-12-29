@@ -14,7 +14,7 @@ Each count is kept as a small file. A movement compares the latest count with th
 - the same companies on both sides, and the same search words (a fingerprint of `terms` is stored);
 - at least 30 postings a side, a change of 2 points, and z of 3 or more, because dozens of skills are compared at once.
 
-Hence no arrow before the second weekly count. That is wanted.
+Hence no arrow before the second weekly count. That is wanted. The same movements make the [letter](letter.md) of each person.
 
 ## Weekly update (`weekly.ts`)
 `isDue`: 7 days since the last count, 6 hours since the last try. It runs from the open app (every hour it looks), from the daily task, from the button, or from `npm run update`. In order: save every count, open the links again, then with an API key and if allowed, look for new skills in the newest postings (`scout`). A suggested station waits in "This week" until somebody accepts it.

@@ -79,5 +79,19 @@ See every skill that 2026 AI jobs in tech ask for, learn each one from recognise
 - **The time is a plan, not a fact about a page.** Most pages do not give their length, so nothing says it.
 - **A menu of its own, first in the bar.** It belongs to no job and no project.
 
+## The last four ideas and the dark look, December 29, 2026
+
+**Asked for by the user**
+- The rest of the same list: explain a skill in one's own words, start a project from a document, a weekly letter from the market, a question box about one's own map. Each with its MCP tools.
+- The list on the left of Maps follows the open profile. Light, dark and system looks.
+
+**Chosen by the builder**
+- **All four work without an API key**, through the Claude Code of the user, in a run that has no tool at all.
+- **A judgement shows the words it comes from.** "Wrong" next to a sentence the person never wrote would be worse than no answer.
+- **A document gives demands, not stations.** The person sees what was understood before anything is drawn, and the code holds the map to it.
+- **The app counts, Claude writes.** A letter with a wrong number is worse than a dry one, so the dry one is always possible.
+- **The question box reads and never acts.** Changes stay where their buttons are.
+- **Light stays the first look.** The choice belongs to the browser, not to the person's data.
+
 ## Not included
 Accounts and passwords (a profile is a name on this computer), hosting, a mobile app, automatic additions to a map.

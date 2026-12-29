@@ -6,6 +6,8 @@ export const noKey = () => h("p.nokey", {}, "The AI features need an Anthropic A
 export const chip = (app, id) => { const s = app.skill(id); return s && h("button.chip", { class: `chip ${app.status(id)}`, style: { "--c": app.line(s.line).color }, onclick: () => app.open("skill", id) }, h("i", { "aria-hidden": "true" }), s.name); };
 export const alert = (text) => (text ? h("p.bad", { role: "alert" }, text) : null);
 
+/** Without a key the subscription answers, all at once and a little later. */
+export const slow = (app, d) => (d.working && !app.state.ai.ready ? h("p.quiet", {}, "Claude Code answers with your subscription. It takes up to a minute.") : null);
 /** "A, B and 3 more": a long list stays one line. */
 export const names = (list, and = "and") => (list.length > 4 ? `${list.slice(0, 3).join(", ")} ${and} ${list.length - 3} more` : list.length > 1 ? `${list.slice(0, -1).join(", ")} ${and} ${list.at(-1)}` : list[0] ?? "");
 

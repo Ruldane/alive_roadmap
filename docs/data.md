@@ -29,6 +29,8 @@ To repair: copy a file from `history/` over `roadmap.json`.
 | `projects` | one row per project: its text, map, lessons, links and marks as JSON. A deleted one is only marked |
 | `openings` | fresh offers with their text, and what was hidden or sent. They stay, so that none is shown twice |
 | `sessions` | the sessions of each person, with what is ticked |
+| `explanations` | what a person explained, by station, with what was found clear or missing |
+| `letters` | the letters from the market, one a day at most for each person |
 | `articles`, `reads`, `searches` | the daily reading, who read what, one line per search, for offers too |
 | `linked` | the one person whose Tremplin and Resume Studio these are |
 | `imported` | old files taken over once, such as `progress.json` |

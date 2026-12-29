@@ -7,8 +7,8 @@ One line per theme, one station per skill, and sources whose page was opened and
 
 ![Node 24](https://img.shields.io/badge/Node-24+-00843D)
 ![TypeScript, no build](https://img.shields.io/badge/TypeScript-no_build_step-0A2F8F)
-![MCP server, 77 tools](https://img.shields.io/badge/MCP_server-77_tools-C13F8E)
-![159 tests](https://img.shields.io/badge/tests-159-FFCE00)
+![MCP server, 83 tools](https://img.shields.io/badge/MCP_server-83_tools-C13F8E)
+![178 tests](https://img.shields.io/badge/tests-178-FFCE00)
 
 [Start it](#start-it) · [What you can do](#what-you-can-do) · [How it works](#how-it-works) · [MCP server](#connect-the-mcp-server) · [Limits](#limits-to-know)
 
@@ -50,15 +50,22 @@ Everything else is optional, and the app works without it:
 |---|---|
 | Node alone | the four maps, the lessons, the sources, the demand figures |
 | + Docker | profiles, personal roadmaps, offers, projects, proofs |
-| + [Claude Code](https://code.claude.com) | a roadmap for any project, articles and fresh offers every day, and control of the whole app by talking to it |
+| + [Claude Code](https://code.claude.com) | a roadmap for any project or document, answers about your own map, articles and fresh offers every day, and control of the whole app by talking to it |
 | + an Anthropic API key | the teacher, quizzes, finer plans, reviews of your code, new skill proposals |
 
 ## What you can do
 
-The page has six menus: **Today**, **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list.
+The page has six menus: **Today**, **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list. The button next to your name chooses the look: light, dark, or the one of your computer.
+
+<img src="docs/images/dark.png" alt="The cybersecurity map in the dark look, opened by a made-up person called Robin: the fields of the jobs Robin follows are on the left, the others are folded under them" width="100%">
+
+With a profile open, the Maps menu lists the fields of your own jobs first, with the skills you know on each. The other fields are folded under them.
 
 ### Say how much time you have
 Open **Today** and choose 15, 30, 45, 60 or 90 minutes. The app looks at the next stations of all your jobs and projects, chooses one, and says why. You get one or more points to learn, each with the exact place to read when the station is on a field map, and when there is room a check or a short article. Tick what you did: the next session goes on from there. If the choice does not suit you, ask for something else.
+
+### Ask your map
+Also in **Today**: "What should I learn first, and why?", "Which of my jobs am I closest to?" Claude answers from your marks, routes, projects, offers and sessions, and from the counts of the postings. The stations it names open with a click. It says so when your map does not hold the answer, and it changes nothing.
 
 ### Open a station and learn it
 
@@ -73,11 +80,17 @@ Each station says what the skill is, what it is for, what to learn, an example, 
 
 **Every point has a source that teaches it**, with the exact words to find on the page. At the bottom, the station lists the real postings that ask for the skill.
 
+**Explain it yourself.** Say what you understood in your own words, in any language. Claude goes through each point of the lesson and says what is clear, what is only half there, what is wrong and what is missing. Each judgement shows the words of yours that it comes from. Nothing is marked as known for you.
+
 ### Make a roadmap for anything
 
 <img src="docs/images/project.png" alt="The map of a project, Web app on Kubernetes: four lines and fourteen stations, numbered in the order to learn" width="100%">
 
 Write what you want to learn or build, in your own words: cook simple dishes, put an application online, prepare a big project at work. Claude draws a map for it, with a short lesson and two or three sources for each station. It takes five to ten minutes, and you see the map after about two.
+
+**Or start from a document.** Drop a specification, a brief or a course outline: PDF, Word or text. Claude lists what it demands, with its exact words, and you choose what counts or add what it forgot. The map must then have a station that answers each demand, and fit in your weeks when you give them. The app refuses it otherwise. The tab "The document" shows where each demand is answered.
+
+<img src="docs/images/document.png" alt="The tab The document of a project made from an invented brief: each demand is quoted, with the stations that answer it" width="100%">
 
 - **You stay in control.** Add your own links, ask for more sources, mark what you know, remove a station, draw it again.
 - **Every source says who brought it**: "Found by Claude" or "Added by you".
@@ -94,6 +107,7 @@ The general map belongs to nobody. Create a profile, and you mark what you know.
 - **Your offers.** Paste job postings. The app names the one skill that brings you closest to most of them.
 - **Proof.** Build a small project for a skill and give its GitHub address. When the code shows every criterion, the station turns gold.
 - **Articles.** Three or four recent ones a day, chosen for your jobs and projects.
+- **A letter from the market.** After each new count: what employers ask for more or less, what it changes for your jobs and projects, and the one skill to look at first. It needs two counts to compare, so the first letter comes with the second one.
 
 ### See fresh offers for each job
 
@@ -155,7 +169,10 @@ The web app and the MCP server can write at the same time. Both go through the s
 | plans the route to a job | only real stations, prerequisites added, order computed |
 | draws the map of a project | no station twice, no circle, each source opened |
 | finds a job offer | date, place, salary and language are read on the page itself |
-| reads a job posting | each quote is really in the posting |
+| reads a job posting or a document | each quote is really in it |
+| reads your explanation | every point is judged, with words that are really yours |
+| writes the letter from the market | every number was counted, every skill named did move |
+| answers a question about your map | only stations that exist can be opened |
 | proposes a new skill | quotes from real postings, asked for by at least 6 companies and 2% of postings |
 | reviews your project | each quote is really in the file |
 
@@ -163,19 +180,20 @@ A proposed skill waits for your yes. Nothing is added to a map by itself.
 
 ### The code
 
-About 6,300 lines, no framework, no build step. Node runs the TypeScript directly, and the page is plain JavaScript that draws the map in SVG.
+About 7,000 lines, no framework, no build step. Node runs the TypeScript directly, and the page is plain JavaScript that draws the map in SVG.
 
 ```
 src/        server.ts (web app), mcp.ts (MCP server), daily.ts and weekly.ts (updates)
-            projects.ts, build.ts and fromoffer.ts (a roadmap for anything), session.ts (the session of the day), openings.ts (fresh offers)
-            store.ts, people.ts, projects.ts, articles.ts, openings.ts and session.ts are the only doors to the data
+            projects.ts, build.ts, fromoffer.ts and document.ts (a roadmap for anything), session.ts (the session of the day), openings.ts (fresh offers)
+            teachback.ts (explain it yourself), letter.ts (the letter from the market), askmap.ts (questions about your map)
+            store.ts, people.ts, projects.ts, articles.ts, openings.ts, session.ts, teachback.ts and letter.ts are the only doors to the data
 public/     the page: net.js computes the lines, map.js draws them
 data/       the four maps, their experts, and the postings that were counted
 docs/       one short file per part of the project
-test/       159 tests, with a real MCP client and an in-memory Postgres
+test/       178 tests, with a real MCP client and an in-memory Postgres
 ```
 
-To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md), [how the market is counted](docs/market.md), [projects](docs/projects.md) and [fresh offers](docs/openings.md).
+To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md), [how the market is counted](docs/market.md), [projects](docs/projects.md), [fresh offers](docs/openings.md), [the letter](docs/letter.md) and [explaining and asking](docs/explain-and-ask.md).
 
 ## Connect the MCP server
 
@@ -208,11 +226,14 @@ Then just talk to it:
 - "I want to learn to cook simple French dishes. Make me a roadmap for it."
 - "I have 30 minutes. What should I do?"
 - "What does this offer ask for that I cannot show? Make a two-week project from it."
+- "Here is our specification. Make a roadmap that respects all of it."
+- "Let me explain RAG to you. Tell me what I miss."
+- "What moved on the market this week, and does it change my plan?"
 - "Find fresh offers for my jobs, and put the second one in Tremplin and Resume Studio."
 - "Here is a job posting. Which skills am I missing?"
 - "Add a skill about browser agents, with three good sources."
 
-The 77 tools read the maps, manage profiles and jobs, draw projects, plan sessions, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
+The 83 tools read the maps, manage profiles and jobs, draw projects, plan sessions, keep your explanations, write the letter from the market, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
 
 ## Turn on the options
 
@@ -224,7 +245,7 @@ The features use Claude Opus 5.6. They stop when a session has spent `MAX_SPEND_
 
 ### Articles and offers every day
 
-While the app is open, it looks for articles and offers by itself when Claude Code is installed. Each search has a switch under "This week". To get them with the app closed:
+While the app is open, it looks for articles and offers by itself when Claude Code is installed. It also writes the letter from the market after each new count. Each of these has a switch under "This week". To get the articles and offers with the app closed:
 
 ```
 npm run daily:on          every day at 08:00, or: npm run daily:on 07:30
@@ -242,7 +263,7 @@ The code can also keep skills in step with Tremplin and Resume Studio, two separ
 
 - The app listens on `127.0.0.1` only, and refuses requests that come from another website.
 - Your API key stays in `.env`. It is never sent to the page, printed or saved elsewhere.
-- Profiles, projects, offers and marks stay in your own database. They leave it only when you use a feature that needs it: a call to Claude, the drawing of a project, the daily search, or the companion apps if you switch them on.
+- Profiles, projects, offers and marks stay in your own database. They leave it only when you use a feature that needs it: a call to Claude, a question about your map, the drawing of a project, the daily search, or the companion apps if you switch them on.
 - `.env`, profiles, backups and the full text of postings are not in git.
 
 ## Limits to know
