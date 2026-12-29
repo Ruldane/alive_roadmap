@@ -55,7 +55,7 @@ function movement(app, s) {
 }
 
 /** Opens the page at the words that teach the point, or the video at its time. */
-function placed(r, where) {
+export function placed(r, where) {
   const time = where.match(/\b(?:(\d{1,2}):)?(\d{1,2}):(\d\d)\b/);
   if (r.type === "video") return time ? `${r.url}&t=${Number(time[1] ?? 0) * 3600 + Number(time[2]) * 60 + Number(time[3])}s` : r.url;
   if (r.type === "course" || r.url.includes("#")) return r.url;

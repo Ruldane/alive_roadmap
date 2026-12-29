@@ -9,6 +9,7 @@
 - **Projects**: `list_projects`, `get_project`, `create_project`, `read_offer_gaps`, `create_project_from_offer`, `draw_project`, `update_project`, `build_project_now`, `delete_project`, and for one station `set_project_station`, `remove_project_station`, `mark_project_station`, `add_project_link`, `remove_project_link`
 - **Fresh offers**: `list_openings`, `suggest_opening`, `find_openings_now`, `get_opening`, `mark_opening_sent`, `hide_opening`
 - **Offers the person brought**: `read_posting`, `import_offers`, `update_offer`, `best_next_skills`
+- **Today**: `get_session`, `plan_session`, `mark_session_step`
 - **Reading**: `list_articles`, `mark_article`, `suggest_article`, `find_articles_now`
 - **Other apps and proof**: `link_apps`, `get_unsent`, `mark_sent`, `send_again`, `import_levels`, `answer_levels`, `course_for_skill`, `get_proof_brief`, `record_proof`
 - **Change a map**: `create_map`, `update_map`, `delete_map`, `change_settings`, `list_proposals`, `answer_proposal`, `copy_skill`, `create_skill`, `update_skill`, `delete_skill`, `propose_skill`, `add_resource`, `remove_resource`, `set_coverage`, `add_expert`, `recheck_links`, `refresh_demand`

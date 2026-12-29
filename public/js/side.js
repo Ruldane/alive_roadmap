@@ -1,8 +1,9 @@
-// The five menus at the top, the person at the right, and the list of the open menu at the left.
+// The six menus at the top, the person at the right, and the list of the open menu at the left.
 import { $, h, icon, toast } from "./dom.js";
 import { unread } from "./articles.js";
+import { long, sessionDay, ticked } from "./today.js";
 
-const MENUS = [["maps", "Maps", "map-trifold"], ["jobs", "Jobs", "briefcase"], ["projects", "Projects", "compass-tool"], ["offers", "Offers", "buildings"], ["articles", "Articles", "newspaper"]];
+const MENUS = [["today", "Today", "clock"], ["maps", "Maps", "map-trifold"], ["jobs", "Jobs", "briefcase"], ["projects", "Projects", "compass-tool"], ["offers", "Offers", "buildings"], ["articles", "Articles", "newspaper"]];
 export function drawMenus(app) {
   const news = { offers: app.openings.list.length, articles: unread(app) };
   $("#menus").replaceChildren(...MENUS.map(([id, label, name]) => h("button", { "data-menu": id, "aria-current": app.at.menu === id ? "page" : null, onclick: () => void app.go({ menu: id }) }, icon(name), h("span", {}, label), news[id] ? h("b", { "aria-label": `${news[id]} new` }, news[id] > 99 ? "99+" : news[id]) : null)));
@@ -15,6 +16,11 @@ const add = (label, on, click) => h("button.add", { "aria-current": on ? "true" 
 const done = (j) => (j.all ? `${j.known}/${j.all}` : "");
 
 const LISTS = {
+  today: (app) => {
+    const all = app.sessions.sessions, now = all.filter((s) => sessionDay(s) === "Today"), one = (s) => row({ on: app.at.id === String(s.id), name: s.name, note: `${sessionDay(s) === "Today" ? "" : `${sessionDay(s)}, `}${long(s.minutes)}`, count: `${ticked(s)}/${s.steps.length}`, click: () => void app.go({ id: String(s.id) }) });
+    return [app.human() ? add("Plan a session", app.at.id === "new", () => void app.go({ id: "new" })) : null, now.length ? group("Today", now.map(one)) : null, all.length > now.length ? group("Before", all.filter((s) => !now.includes(s)).map(one)) : null,
+      all.length ? null : h("p.hint", {}, "Your sessions stay here, with what you finished.")];
+  },
   maps: (app) => [group("Fields", app.state.maps.map((m) => row({ on: m.id === app.at.map, name: m.name, note: `${m.jobs.length} jobs`, count: m.skills, click: () => void app.go({ map: m.id }) }))),
     h("p.hint", {}, "One big map for each field. The skills and the numbers come from real job postings.")],
   jobs: (app) => {

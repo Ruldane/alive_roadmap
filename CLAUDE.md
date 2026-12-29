@@ -20,6 +20,7 @@ The user talks about "my roadmap", an offer, a project, an article. Use the tool
 | to change or remove something of theirs | `get_profile` for the ids, then `update_...`, `remove_job`, `delete_...`. Ask before a deletion |
 | a roadmap for a project, on any subject | `list_profiles`, `create_project`, `search_skills`, `draw_project` with your own map, then `add_project_link` for each station. Ask what is unclear before you draw |
 | fresh offers for their jobs | `list_openings`, then search the web and `suggest_opening`. The app opens the page and refuses what breaks a rule: look for another one then |
+| something to do now, "I have 30 minutes" | `get_session`, choose with them, `plan_session` with your reason, then `mark_session_step` when they say a step is done |
 | something to show for an offer | `read_offer_gaps`, let them choose two or three skills, then `create_project_from_offer` with your own map. Never claim more than they will build |
 | an offer put in Tremplin and Resume Studio | `get_opening`, their own tools with its text, then `mark_opening_sent` |
 | to know what to learn next | `best_next_skills` when there are offers, else `get_route` |

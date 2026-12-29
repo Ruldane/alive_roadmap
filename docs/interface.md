@@ -5,17 +5,18 @@
 | File | Holds |
 |---|---|
 | `main.js` | the `app` object: where the person is, the state from the server, the address. Loads, draws, listens to `/api/events` |
-| `side.js` | the five menus, the list of the open one, the menu of people |
+| `side.js` | the six menus, the list of the open one, the menu of people |
 | `net.js`, `map.js` | geometry of the lines and names, then the drawing in SVG, zoom and pan |
 | `lines.js` | the same map as vertical strips, in the List tab |
+| `today.js` | the time there is, the session and its steps |
 | `projects.js` | a new project, one made from an offer, its stations, one station, its settings |
 | `mine.js` | jobs, routes, the offers a person keeps, the profile |
 | `offers.js`, `articles.js` | fresh offers and articles: the same lists serve a menu and the tab of a job or project |
 | `skill.js`, `week.js` | the panel of a station, the panels of the market |
 | `kit.js`, `dom.js` | shared pieces, `h()` to build elements, `icon()` |
 
-## Five menus, never one list for everything
-Maps, Jobs, Projects, Offers, Articles. Each has its own list on the left and, where something can be added, its own button. Above the content: the title of the place, its actions, its tabs. A thing has one home: do not add a project to the list of jobs, or a field to the list of projects.
+## Six menus, never one list for everything
+Today, Maps, Jobs, Projects, Offers, Articles. Each has its own list on the left and, where something can be added, its own button. Above the content: the title of the place, its actions, its tabs. A thing has one home: do not add a project to the list of jobs, or a field to the list of projects.
 
 The address says where the person is: `#/jobs/ai/ai-engineer/offers?open=<station>`. `app.go({ menu, map, id, tab, open })` changes it, and everything is drawn from it. The person stays in `sessionStorage`; a new visit opens the general map.
 

@@ -42,7 +42,7 @@ test("the real program answers over stdio, reads the map without the database, a
 test("a client can read the map", async (t) => {
   const { client, call } = await connect(t);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 74);
+  assert.equal(tools.length, 77);
   assert.ok(tools.every((x) => x.description && x.annotations));
   assert.equal((await call("get_overview")).data.skills, 3);
   assert.deepEqual((await call("search_skills", { job: "ai-engineer" })).data.skills.map((s: { id: string; demand: string }) => [s.id, s.demand]), [["python", "100%"], ["rag", "50%"], ["evals", "25%"]]);
@@ -213,4 +213,15 @@ test("an offer becomes a project through the tools", async (t) => {
   const { project } = (await call("create_project_from_offer", { offer, asks: ["ai/rag"], map: map(["ai/rag"]) })).data;
   assert.deepEqual(project.made_for_offer.asks[0].shown_by, [{ station: "search", status: "unmarked" }]);
   assert.equal((await call("read_offer_gaps", { offer })).data.project, project.id);
+});
+test("a session is chosen, planned and ticked through the tools", async (t) => {
+  const { call } = await connect(t);
+  await call("create_profile", { name: "Robin", jobs: ["ai-engineer"] });
+  const { choices } = (await call("get_session")).data;
+  assert.equal(choices[0].key, "ai/python");
+  const { session } = (await call("plan_session", { minutes: 45, station: choices[0].key, why: "Everything else needs it." })).data;
+  assert.deepEqual([session.minutes, session.why, session.steps.length], [45, "Everything else needs it.", 2]);
+  assert.ok((await call("mark_session_step", { session: session.id, step: 0 })).data.session.steps[0].done);
+  assert.deepEqual((await call("get_session")).data.sessions[0].now, { learnt: 1, points: 4 });
+  assert.match((await call("plan_session", { minutes: 30, station: "ai/ghost" })).text, /not one of the choices/);
 });

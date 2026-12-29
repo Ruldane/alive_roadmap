@@ -69,5 +69,15 @@ See every skill that 2026 AI jobs in tech ask for, learn each one from recognise
 - **The words are those of the offer**, found or checked by code. The person chooses the skills: Claude does not decide what they lack.
 - **It must fit in the time.** An application does not wait three months.
 
+## The session of the day, December 29, 2026
+
+**Asked for by the user**, from the same list: say what to do in 30 or 60 minutes, all jobs and projects together.
+
+**Chosen by the builder**
+- **One station for each session.** Three half subjects teach less than one point that is finished.
+- **The app chooses at once and without a key.** A person with 15 minutes does not wait for a run of Claude Code. With a key, or over MCP, Claude weighs the same list.
+- **The time is a plan, not a fact about a page.** Most pages do not give their length, so nothing says it.
+- **A menu of its own, first in the bar.** It belongs to no job and no project.
+
 ## Not included
 Accounts and passwords (a profile is a name on this computer), hosting, a mobile app, automatic additions to a map.

@@ -7,8 +7,8 @@ One line per theme, one station per skill, and sources whose page was opened and
 
 ![Node 24](https://img.shields.io/badge/Node-24+-00843D)
 ![TypeScript, no build](https://img.shields.io/badge/TypeScript-no_build_step-0A2F8F)
-![MCP server, 74 tools](https://img.shields.io/badge/MCP_server-74_tools-C13F8E)
-![151 tests](https://img.shields.io/badge/tests-151-FFCE00)
+![MCP server, 77 tools](https://img.shields.io/badge/MCP_server-77_tools-C13F8E)
+![159 tests](https://img.shields.io/badge/tests-159-FFCE00)
 
 [Start it](#start-it) · [What you can do](#what-you-can-do) · [How it works](#how-it-works) · [MCP server](#connect-the-mcp-server) · [Limits](#limits-to-know)
 
@@ -55,7 +55,10 @@ Everything else is optional, and the app works without it:
 
 ## What you can do
 
-The page has five menus: **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list.
+The page has six menus: **Today**, **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list.
+
+### Say how much time you have
+Open **Today** and choose 15, 30, 45, 60 or 90 minutes. The app looks at the next stations of all your jobs and projects, chooses one, and says why. You get one or more points to learn, each with the exact place to read when the station is on a field map, and when there is room a check or a short article. Tick what you did: the next session goes on from there. If the choice does not suit you, ask for something else.
 
 ### Open a station and learn it
 
@@ -160,16 +163,16 @@ A proposed skill waits for your yes. Nothing is added to a map by itself.
 
 ### The code
 
-About 5,800 lines, no framework, no build step. Node runs the TypeScript directly, and the page is plain JavaScript that draws the map in SVG.
+About 6,300 lines, no framework, no build step. Node runs the TypeScript directly, and the page is plain JavaScript that draws the map in SVG.
 
 ```
 src/        server.ts (web app), mcp.ts (MCP server), daily.ts and weekly.ts (updates)
-            projects.ts, build.ts and fromoffer.ts (a roadmap for anything), openings.ts (fresh offers)
-            store.ts, people.ts, projects.ts, articles.ts and openings.ts are the only doors to the data
+            projects.ts, build.ts and fromoffer.ts (a roadmap for anything), session.ts (the session of the day), openings.ts (fresh offers)
+            store.ts, people.ts, projects.ts, articles.ts, openings.ts and session.ts are the only doors to the data
 public/     the page: net.js computes the lines, map.js draws them
 data/       the four maps, their experts, and the postings that were counted
 docs/       one short file per part of the project
-test/       151 tests, with a real MCP client and an in-memory Postgres
+test/       159 tests, with a real MCP client and an in-memory Postgres
 ```
 
 To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md), [how the market is counted](docs/market.md), [projects](docs/projects.md) and [fresh offers](docs/openings.md).
@@ -203,12 +206,13 @@ Then just talk to it:
 
 - "Create a profile for me. I want to become an AI Engineer and I have 8 hours a week."
 - "I want to learn to cook simple French dishes. Make me a roadmap for it."
+- "I have 30 minutes. What should I do?"
 - "What does this offer ask for that I cannot show? Make a two-week project from it."
 - "Find fresh offers for my jobs, and put the second one in Tremplin and Resume Studio."
 - "Here is a job posting. Which skills am I missing?"
 - "Add a skill about browser agents, with three good sources."
 
-The 74 tools read the maps, manage profiles and jobs, draw projects, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
+The 77 tools read the maps, manage profiles and jobs, draw projects, plan sessions, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
 
 ## Turn on the options
 

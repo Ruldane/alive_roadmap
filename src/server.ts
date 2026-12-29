@@ -17,6 +17,7 @@ import { People } from "./people.ts";
 import { nextBest, type Profile } from "./profiles.ts";
 import { projectFromOffer, readOffer } from "./fromoffer.ts";
 import { Projects, PROJECTS } from "./projects.ts";
+import { Sessions } from "./session.ts";
 import { briefFor, readRepo, reviewRepo, type ReadRepo } from "./proof.ts";
 import { MAX_AGE_MONTHS, today } from "./rules.ts";
 import { Atlas, RoadmapError, type Store } from "./store.ts";
@@ -61,7 +62,7 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
     watchers.push(w);
   });
   atlas.all();
-  const articles = new Articles(atlas.people.db), projects = new Projects(atlas), openings = new Openings(atlas.people.db, sources), sending = new Set<number>();
+  const articles = new Articles(atlas.people.db), projects = new Projects(atlas), openings = new Openings(atlas.people.db, sources), sessions = new Sessions(projects, articles), sending = new Set<number>();
   void atlas.people.db.listen((what) => tell({ type: "changed", map: what }));
 
   /** Without the database the general map still works, and the page says what to do. */
@@ -161,6 +162,7 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
       if (path === "/api/state") return json(res, 200, await state(store));
       // Projects and fresh offers belong to a person, and to no map.
       if (path === "/api/projects") return json(res, 200, await projects.views((await atlas.people.find(searchParams.get("profile") || "?")).id));
+      if (path === "/api/sessions") return json(res, 200, await sessions.view((await atlas.people.find(searchParams.get("profile") || "?")).id));
       if (path === "/api/offer/asks") { const { text: _, ...o } = await readOffer(atlas, openings, (await atlas.people.find(searchParams.get("profile") || "?")).id, searchParams.get("offer") ?? ""); return json(res, 200, o); }
       if (path === "/api/openings") {
         const { id } = await atlas.people.find(searchParams.get("profile") || "?"), jobs = await wants(atlas, projects, id), seen = new Map((await Promise.all([...new Set(jobs.map((w) => w.map))].map(async (m) => (await articles.searches(m)).map((x) => [`${m}|${x.goal}`, x] as const)))).flat());
@@ -248,6 +250,9 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
       case "/api/project/station/remove": await projects.removeStation(await human(), str(body.id), str(body.station)); return json(res, 200, {});
       case "/api/project/link": return json(res, 200, await projects.link(await human(), str(body.id), str(body.station), { url: str(body.url, 500), note: str(body.note) }, "you"));
       case "/api/project/unlink": await projects.unlink(await human(), str(body.id), str(body.station), str(body.url, 600)); return json(res, 200, {});
+      // The session of the day
+      case "/api/session/plan": return json(res, 200, { id: (await sessions.plan(await human(), { minutes: body.minutes }, { model: hasKey ? model : null, other: body.other === true, signal })).id });
+      case "/api/session/step": await sessions.mark(await human(), Number(body.id), Number(body.step), body.done === true); return json(res, 200, {});
       // Fresh offers
       case "/api/openings/find": {
         const person = await human(), at = { map: str(body.map) || undefined, job: str(body.job) || undefined };

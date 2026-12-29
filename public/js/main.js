@@ -9,6 +9,7 @@ import { offersPage } from "./offers.js";
 import { editPanel, forOfferPage, isEmpty, newPage, stationPanel, stationsPage, waitingPage } from "./projects.js";
 import { drawMenus, drawPeople, drawSide } from "./side.js";
 import { skillPanel } from "./skill.js";
+import { aboutSession, planPage, sessionOf, sessionPage } from "./today.js";
 import { postingPanel, weekPanel } from "./week.js";
 
 const keep = (box) => ({ get: (k) => { try { return box().getItem(`roadmap.${k}`); } catch { return null; } }, set: (k, v) => { try { box().setItem(`roadmap.${k}`, v); } catch { /* private window */ } } });
@@ -20,7 +21,7 @@ const PART_OF_JOB = 0.12;
 const KNOWN = ["known", "proven"];
 
 /** The address says where the reader is: #/jobs/ai/ai-engineer/offers?open=rag. Back and forward work, and a page can be kept. */
-const PARTS = { maps: ["map", "tab"], jobs: ["map", "id", "tab"], projects: ["id", "tab"], offers: ["map", "id"], articles: ["id"] };
+const PARTS = { today: ["id"], maps: ["map", "tab"], jobs: ["map", "id", "tab"], projects: ["id", "tab"], offers: ["map", "id"], articles: ["id"] };
 function read(hash) {
   const [path, query] = hash.slice(1).split("?"), [, menu, ...rest] = path.split("/").map(decodeURIComponent);
   if (!path.startsWith("/")) return path ? { menu: "maps", map: "ai", open: decodeURIComponent(path) } : { menu: "maps" }; // an address of the first version: #rag
@@ -34,7 +35,7 @@ function write(at) {
 
 const app = {
   state: null, map: "ai", person: visit.get("person") ?? "", at: { menu: "maps", map: "ai", id: "", tab: "map", open: "" }, last: {}, hideRead: always.get("hideRead") === "1",
-  projects: [], openings: { list: [], sending: [], jobs: [] }, panel: null, onlyLine: null, posting: null,
+  projects: [], openings: { list: [], sending: [], jobs: [] }, sessions: { ready: false, sessions: [] }, panel: null, onlyLine: null, posting: null,
   // Who is looking. Nothing personal exists on a general map.
   human: () => app.state.people.find((p) => p.id === app.person),
   profile: () => (app.person ? app.state.profiles.find((p) => p.id === app.person) : undefined),
@@ -62,7 +63,7 @@ const app = {
   },
   stops: () => (app.panel === "posting" ? [] : app.aim()?.route?.stops.map((s) => s.skill) ?? []),
   phone: () => phone.matches,
-  go, open, close, setPerson, setStatus, load, render, redraw, loadProjects, loadOpenings,
+  go, open, close, setPerson, setStatus, load, render, redraw, loadProjects, loadOpenings, loadSessions,
   post: (path, body = {}, signal) => api(path, { map: app.map, ...(app.person ? { profile: app.person } : {}), ...body }, signal),
   /** Runs an action, then shows the new state. True when it worked. */
   async act(path, body, said) { try { const r = await app.post(path, body); await load(); if (said) toast(typeof said === "function" ? said(r) : said); return r ?? true; } catch (e) { toast(e.message, true); return null; } },
@@ -86,9 +87,11 @@ async function load(which = app.map) {
   }
   return true;
 }
+const NO_SESSIONS = { ready: false, sessions: [] };
 const mine = (path, empty) => (app.person && !app.state.database ? api(`${path}?profile=${encodeURIComponent(app.person)}`) : Promise.resolve(empty));
 async function loadProjects() { const who = app.person, list = await mine("/api/projects", []); if (who === app.person) { app.projects = list; app.at = settle(app.at); render(); } }
 async function loadOpenings() { const who = app.person, all = await mine("/api/openings", { list: [], sending: [], jobs: [] }); if (who === app.person) { app.openings = all; render(); } }
+async function loadSessions() { const who = app.person, all = await mine("/api/sessions", NO_SESSIONS); if (who === app.person) { app.sessions = all; if (app.at.menu === "today") app.at = settle(app.at); render(); } }
 const quietly = (work) => work().catch((e) => console.warn(e.message));
 
 // Where the reader is ------------------------------------------------------------------------------------------------
@@ -96,6 +99,7 @@ const quietly = (work) => work().catch((e) => console.warn(e.message));
 function settle(want) {
   const { state } = app, at = { map: "", id: "", tab: "", open: "", ...want }, fields = state.maps.map((m) => m.id), me = app.human(), small = phone.matches;
   if (!PARTS[at.menu]) at.menu = "maps";
+  if (at.menu === "today") { const { sessions } = app.sessions, now = new Date().toISOString().slice(0, 10); if (at.id !== "new" && !sessions.some((s) => String(s.id) === at.id)) at.id = sessions[0]?.day === now ? String(sessions[0].id) : "new"; at.open = ""; at.tab = ""; }
   if (at.menu === "maps") { if (!fields.includes(at.map)) at.map = app.map; at.id = ""; if (!["map", "list"].includes(at.tab)) at.tab = small ? "list" : "map"; }
   if (at.menu === "jobs") {
     const all = me ? app.myJobs() : state.maps.flatMap((m) => m.jobs.map((j) => ({ ...j, map: m.id }))), one = all.find((j) => j.map === at.map && j.id === at.id);
@@ -141,9 +145,9 @@ async function arrive(want, replace = false) {
   if (at.open && at.tab === "map" && !phone.matches) map.show(at.open); else if (before.open && !at.open && !moved) { map.back(); restore(); }
 }
 async function setPerson(id) {
-  app.person = id; visit.set("person", id); app.last = {}; app.projects = []; app.openings = { list: [], sending: [], jobs: [] }; app.panel = null;
+  app.person = id; visit.set("person", id); app.last = {}; app.projects = []; app.openings = { list: [], sending: [], jobs: [] }; app.sessions = NO_SESSIONS; app.panel = null;
   await arrive({ ...app.at, open: "" }, true);
-  await Promise.allSettled([loadProjects(), loadOpenings(), app.refreshArticles()]);
+  await Promise.allSettled([loadProjects(), loadOpenings(), loadSessions(), app.refreshArticles()]);
 }
 
 // Drawing ------------------------------------------------------------------------------------------------------------
@@ -173,6 +177,7 @@ function fill(box, kids, fresh) {
 }
 function page() {
   const { at } = app;
+  if (at.menu === "today") return sessionOf(app) ? sessionPage(app) : planPage(app);
   if (at.menu === "jobs") return at.id === "add" ? (app.profile() ? jobPage(app, render) : startPage(app, render)) : at.tab === "offers" ? offersPage(app, { map: at.map, job: at.id }) : at.tab === "articles" ? articlesPage(app, app.goal("job", at.map, at.id)) : routePage(app);
   if (at.menu === "projects") return at.id === "new" ? newPage(app, render) : isEmpty(app.project()) ? waitingPage(app) : at.tab === "articles" ? articlesPage(app, app.goal("project", "projects", at.id)) : at.tab === "offer" ? forOfferPage(app) : stationsPage(app);
   if (at.menu === "offers") return at.id === "kept" ? keptPage(app, render) : offersPage(app, at.map ? { map: at.map, job: at.id } : null);
@@ -184,6 +189,7 @@ app.goal = (kind, on, id) => (kind === "project" ? `project:${app.person}:${id}`
 const n = (x, one, many = `${one}s`) => `${x} ${x === 1 ? one : many}`;
 function title() {
   const { at, state } = app;
+  if (at.menu === "today") return sessionOf(app)?.name ?? "Today";
   if (at.menu === "maps") return state.map.name;
   if (at.menu === "jobs") return at.id === "add" ? "Add a job" : app.role()?.name ?? "Jobs";
   if (at.menu === "projects") return app.project()?.name ?? "New project";
@@ -212,7 +218,8 @@ function head() {
     const known = p.stations.filter((s) => KNOWN.includes(s.status)).length;
     about = isEmpty(p) ? "" : `You know ${known} of the ${n(p.stations.length, "station")}. ${left(p.stations, (s) => KNOWN.includes(s.status), p.hoursPerWeek)}`;
     acts = [toggle("Edit", "pencil-simple", "edit")]; if (!isEmpty(p)) tabs = [["map", "Map"], ["stations", "Stations"], ...(p.offer ? [["offer", "The offer"]] : []), ["articles", "Articles", unread(app, app.goal("project", "projects", p.id))]];
-  } else if (at.menu === "projects") about = at.open ? "Made from an offer, to show what it asks for." : "Anything: a dish, a course, a tool, a big piece of work for your company.";
+  } else if (at.menu === "today") about = sessionOf(app) ? aboutSession(sessionOf(app)) : "The app looks at the next stations of all your jobs and projects, and chooses one.";
+  else if (at.menu === "projects") about = at.open ? "Made from an offer, to show what it asks for." : "Anything: a dish, a course, a tool, a big piece of work for your company.";
   else if (at.menu === "jobs") about = "A job belongs on a map when its real postings ask for it.";
   else if (at.menu === "offers") about = at.id === "kept" ? "Postings you brought here, compared with what you know." : "Published in the last 24 hours, fully remote, open to somebody in France, in English or French, from €65,000 a year.";
   else about = "Recent work from people who are recognised in their field, chosen for your jobs and your projects.";
@@ -318,11 +325,11 @@ phone.addEventListener("change", () => { if (app.state) render(); });
 function listen() {
   const events = new EventSource("/api/events"), again = () => void load().catch((e) => { if (/There is no map/.test(e.message)) void go({ menu: "maps", map: "ai" }); else console.warn(e.message); });
   let lost = false;
-  events.onopen = () => { if (lost) { again(); quietly(loadProjects); quietly(loadOpenings); void app.refreshArticles(); } lost = false; };
+  events.onopen = () => { if (lost) { again(); quietly(loadProjects); quietly(loadOpenings); quietly(loadSessions); void app.refreshArticles(); } lost = false; };
   events.onerror = () => { lost = true; };
   events.onmessage = (m) => {
     const e = JSON.parse(m.data), week = app.panel === "week";
-    if (e.type === "changed") { if (e.map === "articles") void app.refreshArticles(); else if (e.map === "projects") quietly(loadProjects); else if (e.map === "openings") quietly(loadOpenings); else if (e.map === app.map || e.map === "people") { again(); if (e.map === "people") { quietly(loadProjects); quietly(loadOpenings); } } }
+    if (e.type === "changed") { if (e.map === "articles") void app.refreshArticles(); else if (e.map === "projects") { quietly(loadProjects); quietly(loadSessions); } else if (e.map === "sessions") quietly(loadSessions); else if (e.map === "openings") quietly(loadOpenings); else if (e.map === app.map || e.map === "people") { again(); if (e.map === "people") { quietly(loadProjects); quietly(loadOpenings); } } }
     else if (e.type === "refresh") { app.state.refreshing = e; if (week) { const bar = $("#progress"); if (bar) { bar.value = e.done; bar.max = Math.max(1, e.total); $("#step").textContent = e.total > 1 ? `${e.step}, ${e.done} of ${e.total}` : `${e.step}…`; } else render(); } }
     else if (e.type === "refreshed") { app.state.refreshing = null; if (e.map === app.map) toast(`Updated: ${count(e.count)} postings read, ${e.checked} links opened${e.broken.length ? `, ${e.broken.length} with a problem` : ""}${e.found ? `, ${e.found} new skills proposed` : ""}.`); again(); }
     else if (e.type === "refresh-failed") { app.state.refreshing = null; toast(e.message, true); if (week) render(); }
@@ -334,7 +341,7 @@ try {
   await document.fonts.load('620 25px "Sofia Sans Semi Condensed Variable"');
   const want = read(location.hash), first = want.map && want.map !== "projects" ? want.map : "ai";
   await load(first).catch((e) => { if (first === "ai") throw e; return load("ai"); });
-  if (app.person) await Promise.allSettled([mine("/api/projects", []).then((x) => { app.projects = x; }), mine("/api/openings", app.openings).then((x) => { app.openings = x; })]);
+  if (app.person) await Promise.allSettled([mine("/api/projects", []).then((x) => { app.projects = x; }), mine("/api/openings", app.openings).then((x) => { app.openings = x; }), mine("/api/sessions", app.sessions).then((x) => { app.sessions = x; })]);
   await arrive(want, true);
   document.body.classList.add("ready"); listen(); void app.refreshArticles();
 } catch (e) { toast(e.message, true); console.error(e); }

@@ -191,3 +191,13 @@ test("the page turns an offer into a project, for its own person only", async (t
   for (let n = 0; n < 50 && !asked; n++) await new Promise((r) => setTimeout(r, 20));
   assert.match(asked, /what the offer asks for/);
 });
+test("the page plans a session for its own person, without a key too", async (t) => {
+  const { post, base, me } = await open(t, { hasKey: false }), other = (await (await post("/api/profile/new", { name: "Other" })).json()).id, see = async (profile: string) => (await fetch(`${base}/api/sessions?profile=${profile}`)).json();
+  assert.deepEqual([await see(other), (await see(me)).ready], [{ ready: false, sessions: [] }, true]);
+  const { id } = await (await post("/api/session/plan", { profile: me, minutes: 30 })).json();
+  assert.equal((await post("/api/session/step", { profile: other, id, step: 0, done: true })).status, 400);
+  assert.equal((await post("/api/session/step", { profile: me, id, step: 0, done: true })).status, 200);
+  const [s] = (await see(me)).sessions;
+  assert.ok(s.id === id && s.steps[0].done && !("passed" in s));
+  assert.equal((await post("/api/session/plan", { profile: me, minutes: 2 })).status, 400);
+});

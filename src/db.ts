@@ -1,4 +1,4 @@
-// The Postgres database in Docker. Only people.ts, projects.ts, articles.ts and openings.ts write SQL.
+// The Postgres database in Docker. Only people.ts, projects.ts, articles.ts, openings.ts and session.ts write SQL.
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -37,6 +37,9 @@ create table if not exists openings (
   id bigint generated always as identity primary key, person text not null references people(id), map text not null, job text not null, url text not null, title text not null, company text not null,
   place text not null, salary text not null, source text not null, posted timestamptz not null, found date not null default current_date, body text not null, hidden boolean not null default false, sent jsonb not null default '{}', unique (person, url));
 create unique index if not exists openings_once on openings (person, lower(company), lower(title));
+create table if not exists sessions (
+  id bigint generated always as identity primary key, person text not null references people(id), day date not null, data jsonb not null);
+create index if not exists sessions_newest on sessions (person, id desc);
 create table if not exists linked (only_one boolean primary key default true check (only_one), person text not null references people(id));
 create table if not exists imported (what text primary key, at timestamptz not null default now());
 `;
