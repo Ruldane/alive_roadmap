@@ -217,3 +217,11 @@ test("only a document may be large", async (t) => {
   const { post, me } = await open(t, { hasKey: false }), big = "x".repeat(200_000), say = async (path: string, body: object) => (await (await post(path, { map: "ai", profile: me, ...body })).json()).message;
   assert.match(await say("/api/question", { question: big }), /too long/); assert.match(await say("/api/document", { name: "a.exe", file: big }), /Choose a PDF/);
 });
+test("the look a person chose reaches the page, and the general map keeps its own", async (t) => {
+  const { base, post, me } = await open(t), look = async () => (await (await fetch(base + "/api/state")).json()).people[0].look;
+  assert.deepEqual(await look(), { mode: null, lines: {} });
+  assert.equal((await post("/api/look", { map: "ai", profile: me, mode: "dark", lines: [{ line: "ai/agents", color: "#00a060" }] })).status, 200);
+  assert.deepEqual(await look(), { mode: "dark", lines: { "ai/agents": "#00a060" } });
+  await post("/api/look", { map: "ai", profile: me, reset: true }); assert.deepEqual(await look(), { mode: "dark", lines: {} });
+  assert.equal((await post("/api/look", { map: "ai", mode: "dark" })).status, 400, "without a person there is nothing to keep it with");
+});

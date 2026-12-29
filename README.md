@@ -7,8 +7,8 @@ One line per theme, one station per skill, and sources whose page was opened and
 
 ![Node 24](https://img.shields.io/badge/Node-24+-00843D)
 ![TypeScript, no build](https://img.shields.io/badge/TypeScript-no_build_step-0A2F8F)
-![MCP server, 83 tools](https://img.shields.io/badge/MCP_server-83_tools-C13F8E)
-![178 tests](https://img.shields.io/badge/tests-178-FFCE00)
+![MCP server, 85 tools](https://img.shields.io/badge/MCP_server-85_tools-C13F8E)
+![184 tests](https://img.shields.io/badge/tests-184-FFCE00)
 
 [Start it](#start-it) · [What you can do](#what-you-can-do) · [How it works](#how-it-works) · [MCP server](#connect-the-mcp-server) · [Limits](#limits-to-know)
 
@@ -55,7 +55,7 @@ Everything else is optional, and the app works without it:
 
 ## What you can do
 
-The page has six menus: **Today**, **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list. The button next to your name chooses the look: light, dark, or the one of your computer.
+The page has six menus: **Today**, **Maps**, **Jobs**, **Projects**, **Offers** and **Articles**. Each one has its own list. The button next to your name chooses the look: light, dark, or the one of your computer. With a profile open, the choice is kept with it, and an assistant can change it for you. It can also give any line another colour.
 
 <img src="docs/images/dark.png" alt="The cybersecurity map in the dark look, opened by a made-up person called Robin: the fields of the jobs Robin follows are on the left, the others are folded under them" width="100%">
 
@@ -185,12 +185,12 @@ About 7,000 lines, no framework, no build step. Node runs the TypeScript directl
 ```
 src/        server.ts (web app), mcp.ts (MCP server), daily.ts and weekly.ts (updates)
             projects.ts, build.ts, fromoffer.ts and document.ts (a roadmap for anything), session.ts (the session of the day), openings.ts (fresh offers)
-            teachback.ts (explain it yourself), letter.ts (the letter from the market), askmap.ts (questions about your map)
-            store.ts, people.ts, projects.ts, articles.ts, openings.ts, session.ts, teachback.ts and letter.ts are the only doors to the data
-public/     the page: net.js computes the lines, map.js draws them
+            teachback.ts (explain it yourself), letter.ts (the letter from the market), askmap.ts (questions about your map), look.ts (light, dark and line colours)
+            store.ts, people.ts, projects.ts, articles.ts, openings.ts, session.ts, teachback.ts, letter.ts and look.ts are the only doors to the data
+public/     the page: net.js computes the lines, colors.js colours them, map.js draws them
 data/       the four maps, their experts, and the postings that were counted
 docs/       one short file per part of the project
-test/       178 tests, with a real MCP client and an in-memory Postgres
+test/       184 tests, with a real MCP client and an in-memory Postgres
 ```
 
 To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md), [how the market is counted](docs/market.md), [projects](docs/projects.md), [fresh offers](docs/openings.md), [the letter](docs/letter.md) and [explaining and asking](docs/explain-and-ask.md).
@@ -229,11 +229,12 @@ Then just talk to it:
 - "Here is our specification. Make a roadmap that respects all of it."
 - "Let me explain RAG to you. Tell me what I miss."
 - "What moved on the market this week, and does it change my plan?"
+- "Put my roadmap in dark, and make the Agents line purple."
 - "Find fresh offers for my jobs, and put the second one in Tremplin and Resume Studio."
 - "Here is a job posting. Which skills am I missing?"
 - "Add a skill about browser agents, with three good sources."
 
-The 83 tools read the maps, manage profiles and jobs, draw projects, plan sessions, keep your explanations, write the letter from the market, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
+The 85 tools read the maps, manage profiles and jobs, draw projects, plan sessions, keep your explanations, write the letter from the market, change the look, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
 
 ## Turn on the options
 

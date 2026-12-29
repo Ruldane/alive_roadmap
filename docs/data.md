@@ -30,6 +30,7 @@ To repair: copy a file from `history/` over `roadmap.json`.
 | `openings` | fresh offers with their text, and what was hidden or sent. They stay, so that none is shown twice |
 | `sessions` | the sessions of each person, with what is ticked |
 | `explanations` | what a person explained, by station, with what was found clear or missing |
+| `looks` | the look of the page for each person: light, dark or system, and the colours they chose for lines |
 | `letters` | the letters from the market, one a day at most for each person |
 | `articles`, `reads`, `searches` | the daily reading, who read what, one line per search, for offers too |
 | `linked` | the one person whose Tremplin and Resume Studio these are |

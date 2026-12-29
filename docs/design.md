@@ -91,7 +91,11 @@ See every skill that 2026 AI jobs in tech ask for, learn each one from recognise
 - **A document gives demands, not stations.** The person sees what was understood before anything is drawn, and the code holds the map to it.
 - **The app counts, Claude writes.** A letter with a wrong number is worse than a dry one, so the dry one is always possible.
 - **The question box reads and never acts.** Changes stay where their buttons are.
-- **Light stays the first look.** The choice belongs to the browser, not to the person's data.
+- **Light stays the first look.**
+
+**Asked for afterwards by the user**: the look and the colours of the lines, over MCP.
+- **They are kept with the person**, because an assistant cannot reach a browser. The general map keeps its colours for everybody.
+- **The page protects reading.** One colour is chosen, and the code finds the one for the dark and the ink on top. Fonts and sizes are not settings.
 
 ## Not included
 Accounts and passwords (a profile is a name on this computer), hosting, a mobile app, automatic additions to a map.

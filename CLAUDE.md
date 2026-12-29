@@ -23,6 +23,7 @@ The user talks about "my roadmap", an offer, a project, an article. Use the tool
 | to check what they understood | `get_explanation`, let them explain first, then `record_explanation` with their exact words |
 | to know where they stand, or a question that crosses jobs, projects and offers | `get_whole_picture`, and answer from it only |
 | what moved on the market for them | `get_letter`, then `write_letter` with your sentences around its facts |
+| another look: dark, light, or a line in another colour | `get_look` for the keys, then `change_look`. When it notes that two lines look the same, say so and offer another shade |
 | fresh offers for their jobs | `list_openings`, then search the web and `suggest_opening`. The app opens the page and refuses what breaks a rule: look for another one then |
 | something to do now, "I have 30 minutes" | `get_session`, choose with them, `plan_session` with your reason, then `mark_session_step` when they say a step is done |
 | something to show for an offer | `read_offer_gaps`, let them choose two or three skills, then `create_project_from_offer` with your own map. Never claim more than they will build |

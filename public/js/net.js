@@ -1,16 +1,11 @@
 // Works out where everything goes. The line paths are drawn by hand; stations and labels are placed by the code,
 // so a skill added tomorrow finds its own spot.
+import { firstColor, inkOn, shown } from "./colors.js";
 import { s } from "./dom.js";
 
-export const COLORS = { software: "#ffcd00", cloud: "#0064b0", data: "#837902", "llm-apps": "#c04191", agents: "#f28e42", evals: "#00814f", ml: "#62259d", models: "#cf2030", product: "#5bb9e0", field: "#8d5e2a" };
-const EXTRA = ["#3b7a78", "#b0446a", "#4c5b6b"], DARK_TEXT = new Set(["#ffcd00", "#f28e42", "#5bb9e0"]);
-/** Colours for the lines of any other map, far enough from each other side by side. */
-const PALETTE = ["#0064b0", "#f28e42", "#00814f", "#c04191", "#ffcd00", "#62259d", "#cf2030", "#5bb9e0", "#8d5e2a", "#837902"];
-const HOME = "ai";
-/** The same lines on a dark page: lighter, so that they stand out as much, and written on in dark. */
-const AT_NIGHT = { "#0064b0": "#4a9ee8", "#837902": "#b3a628", "#c04191": "#e07ab6", "#00814f": "#35b57c", "#62259d": "#ad84e6", "#cf2030": "#f0707c", "#8d5e2a": "#c9945a", "#3b7a78": "#5fb0ad", "#b0446a": "#e0809f", "#4c5b6b": "#93a5b8" }, LIFTED = new Set(Object.values(AT_NIGHT));
-export const colorOf = (id, i = 0, map = HOME) => { const c = map === HOME ? COLORS[id] ?? EXTRA[i % EXTRA.length] : PALETTE[i % PALETTE.length]; return document.documentElement.dataset.look === "dark" ? AT_NIGHT[c] ?? c : c; };
-export const inkOn = (color) => (DARK_TEXT.has(color) || LIFTED.has(color) ? "#14203a" : "#fff");
+const HOME = "ai", dark = () => document.documentElement.dataset.look === "dark";
+/** `own`: the colour a person chose for this line. */
+export const colorOf = (id, i = 0, map = HOME, own = "") => shown(own || firstColor(id, i, map), dark());
 
 const PATHS = {
   field: [[640, 150], [1150, 150], [1315, 315], [2960, 315]],
@@ -93,7 +88,8 @@ export function layout(lines, skills, map = HOME) {
     if (!points) { const y = 1620 + 165 * extra++; points = [[640, y], [2960, y]]; box.h = y + 120; }
     const d = rounded(points), path = s("path", { d }), length = path.getTotalLength(), dots = [];
     for (let t = 0; t <= length; t += 14) { const p = path.getPointAtLength(t); dots.push([p.x, p.y]); }
-    return { ...l, number: i + 1, color: colorOf(l.id, map === HOME ? extra : i, map), ink: inkOn(colorOf(l.id, map === HOME ? extra : i, map)), d, path, length, dots, start: points[0], up: points[1][0] === points[0][0] ? Math.sign(points[1][1] - points[0][1]) : 0, stations: [] };
+    const color = colorOf(l.id, i, map, l.own);
+    return { ...l, number: i + 1, color, ink: inkOn(color), d, path, length, dots, start: points[0], up: points[1][0] === points[0][0] ? Math.sign(points[1][1] - points[0][1]) : 0, stations: [] };
   });
 
   const points = (t) => paths[t.id];

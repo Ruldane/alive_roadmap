@@ -7,6 +7,7 @@
 | `main.js` | the `app` object: where the person is, the state from the server, the address. Loads, draws, listens to `/api/events` |
 | `side.js` | the six menus, the list of the open one, the menu of people |
 | `net.js`, `map.js` | geometry of the lines and names, then the drawing in SVG, zoom and pan |
+| `colors.js` | the colours of the lines, in light and in dark, and what can be read on them |
 | `lines.js` | the same map as vertical strips, in the List tab |
 | `theme.js` | light, dark or system. It runs before the page is drawn, so the wrong look never flashes |
 | `today.js`, `askmap.js` | the time there is, the session and its steps; a question about one's own map |
@@ -32,8 +33,9 @@ A field map runs along fixed paths. A project map is computed (`project()` in `n
 ## The look
 A calm work tool around a transport map. White and cool grey, one blue for what can be clicked, line colours for the map only. Known is a filled ring with a tick, learning has a dot, proven is gold. Yellow is for what comes next. The typeface is Sofia Sans, served from here. Two radii: 8 pixels for controls, 12 for what holds them. Shadows only on what floats.
 
-- **Three looks**: light, dark, system. The choice is kept in this browser, and light is the first one. Every colour of `app.css` is a variable, defined once in `:root` and once in `[data-look="dark"]`. Never write a colour anywhere else: it would be wrong in one of the two.
-- In the dark the lines have lighter colours (`AT_NIGHT` in `net.js`), so that they stay visible on the map.
+- **Three looks**: light, dark, system. The browser keeps the last one, and light is the first. With a person, the choice is also kept with them (`look.ts`): it comes back with the profile, and `change_look` changes it on an open page. Every colour of `app.css` is a variable, defined once in `:root` and once in `[data-look="dark"]`. Never write a colour anywhere else: it would be wrong in one of the two.
+- The colours of the lines are in `colors.js`, which the server reads too. In the dark they are lighter, so that they stay visible on the map.
+- **A person can give a line another colour**, over MCP, for their fields and their projects. They choose it for the light look. `shown` makes the one for the dark, and a colour that would melt into the light map is refused. Two lines that look alike are told, not refused. The look menu takes all of it back. The general map never changes.
 - A line's colour comes from its place, and `inkOn` chooses black or white on top. Keep text at a contrast of 4.5 or more.
 - On a field map, the size of a station is its demand and arrows show movement.
 - Every state has its words: loading, empty, working, failed. Never an empty space without a next step.

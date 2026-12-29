@@ -15,7 +15,7 @@ server.ts  mcp.ts  daily.ts  weekly.ts            programs
 coach.ts  build.ts  document.ts  askmap.ts  proof.ts  links.ts  sync.ts  what can be done: teach, plan, review, talk to other apps, keep them in step
 relay.ts  gate.ts  claudecode.ts                  Claude Code and Codex: one guarded call to another app, or a restricted search
 store.ts (data/)                                  the only code that writes files
-people.ts projects.ts articles.ts openings.ts session.ts teachback.ts letter.ts  the only code that writes SQL
+people.ts projects.ts articles.ts openings.ts session.ts teachback.ts letter.ts look.ts  the only code that writes SQL
 schema.ts  profiles.ts  maps.ts  rules.ts         shapes and rules, no input or output
 jobs.ts  demand.ts  market.ts  match.ts           reading postings and counting
 verify.ts  claude.ts  db.ts                       the outside: web pages, Anthropic, Postgres

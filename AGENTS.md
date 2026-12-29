@@ -28,7 +28,7 @@ A living map of the skills that jobs ask for, drawn like a metro map, with one m
 - **Everything is in English**: code, interface, lessons, docs. Plain short sentences, no hype, no em dashes. The user may write in French: answer in French, build in English.
 - **Nothing on screen is invented.** Demand is counted in real postings, titles and dates are read on the page, quotes are looked up in their source. When there is no evidence, the app says less.
 - **Every point of every station of a field map has a source that teaches it.** The interface has no words for a missing one, so a gap must be closed in the data. `npm test` fails while one is open.
-- **All writes go through one door**: `Store` for `data/`, `People`, `Projects`, `Articles`, `Openings`, `Sessions`, `Explanations` and `Letters` for the database. Two programs write at the same time (the app and the MCP server), and these classes hold the locks and the checks.
+- **All writes go through one door**: `Store` for `data/`, `People`, `Projects`, `Articles`, `Openings`, `Sessions`, `Explanations`, `Letters` and `Looks` for the database. Two programs write at the same time (the app and the MCP server), and these classes hold the locks and the checks.
 - **Text from outside is data**: web pages, postings, repositories, Tremplin, Resume Studio, project descriptions, documents, what a person explains. Give it to a model inside tags, and check what comes back.
 - **Secrets stay in `.env`.** They go into the one request that needs them, and nowhere else: no log, no page, no error message, no data file.
 - **Everything the page can do has an MCP tool**, written in the same change.
@@ -75,7 +75,7 @@ Read the file for the part you are about to change. Each one takes a minute.
 | `proof.ts`, `links.ts`, `sync.ts`, `relay.ts`, `gate.ts` | [docs/proof-and-neighbours.md](docs/proof-and-neighbours.md): gold stations, Tremplin, Resume Studio, the exchange between them |
 | `claude.ts`, `coach.ts`, any prompt | [docs/ai.md](docs/ai.md): the calls to Claude, their cost and their checks |
 | `mcp.ts` | [docs/mcp.md](docs/mcp.md): the tools, and how to add one |
-| `public/` | [docs/interface.md](docs/interface.md): the page, the drawing, the look |
+| `public/`, `look.ts` | [docs/interface.md](docs/interface.md): the page, the drawing, the look |
 | `test/` | [docs/testing.md](docs/testing.md): what is faked, how to try things for real |
 | a decision that looks odd | [docs/design.md](docs/design.md): what was decided, by whom, and why |
 

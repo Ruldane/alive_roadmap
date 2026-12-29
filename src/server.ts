@@ -21,6 +21,7 @@ import { Projects, PROJECTS } from "./projects.ts";
 import { Sessions } from "./session.ts";
 import { Explanations } from "./teachback.ts";
 import { Letters } from "./letter.ts";
+import { Looks } from "./look.ts";
 import { askMap } from "./askmap.ts";
 import { briefFor, readRepo, reviewRepo, type ReadRepo } from "./proof.ts";
 import { MAX_AGE_MONTHS, today } from "./rules.ts";
@@ -69,7 +70,7 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
     watchers.push(w);
   });
   atlas.all();
-  const articles = new Articles(atlas.people.db), projects = new Projects(atlas), openings = new Openings(atlas.people.db, sources), sessions = new Sessions(projects, articles), explanations = new Explanations(projects), letters = new Letters(projects), sending = new Set<number>();
+  const articles = new Articles(atlas.people.db), projects = new Projects(atlas), openings = new Openings(atlas.people.db, sources), sessions = new Sessions(projects, articles), explanations = new Explanations(projects), letters = new Letters(projects), looks = new Looks(projects), sending = new Set<number>();
   /** For what works with or without a key: the key when there is one, the subscription otherwise. */
   const helper = hasKey ? model : withoutKey;
   void atlas.people.db.listen((what) => tell({ type: "changed", map: what }));
@@ -77,10 +78,10 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
   /** Without the database the general map still works, and the page says what to do. */
   async function personal(store: Store) {
     try {
-      const { skills } = store.roadmap(), [people, everywhere] = await Promise.all([atlas.people.list(), Promise.all(atlas.all().map(async (s) => [s, await s.profiles()] as const))]), all = everywhere.find(([s]) => s === store)?.[1] ?? [];
+      const { skills } = store.roadmap(), [people, worn, everywhere] = await Promise.all([atlas.people.list(), looks.all(), Promise.all(atlas.all().map(async (s) => [s, await s.profiles()] as const))]), all = everywhere.find(([s]) => s === store)?.[1] ?? [];
       // The jobs of a person on every map, for the list at the left: their name, and how far they are.
       const roadmaps = (id: string) => everywhere.flatMap(([s, list]) => { const x = list.find((p) => p.id === id); return x ? [{ map: s.info().id, field: s.info().name, offers: x.offers.length, known: s.roadmap().skills.filter((k) => ["known", "proven"].includes(x.status[k.id]?.is ?? "")).length, jobs: s.roles(x).map((r) => { const stops = x.jobs.find((j) => j.id === r.id)?.route?.stops ?? []; return { id: r.id, name: r.name, all: stops.length, known: stops.filter((k) => ["known", "proven"].includes(x.status[k.skill]?.is ?? "")).length }; }) }] : []; });
-      return { people: people.map((p) => ({ ...p, roadmaps: roadmaps(p.id) })), database: null, profiles: all.map((x: Profile) => ({ ...x, best: nextBest(x, skills).slice(0, 12), unsent: [...new Set([...unsent(store, x, "tremplin"), ...unsent(store, x, "resume")].map((s) => s.name))], unanswered: unanswered(store, x).map((s) => s.id), jobs: store.roles(x).map((r) => ({
+      return { people: people.map((p) => ({ ...p, look: worn.get(p.id) ?? { mode: null, lines: {} }, roadmaps: roadmaps(p.id) })), database: null, profiles: all.map((x: Profile) => ({ ...x, best: nextBest(x, skills).slice(0, 12), unsent: [...new Set([...unsent(store, x, "tremplin"), ...unsent(store, x, "resume")].map((s) => s.name))], unanswered: unanswered(store, x).map((s) => s.id), jobs: store.roles(x).map((r) => ({
         ...x.jobs.find((j) => j.id === r.id), name: r.name, also: r.also, own: r.own, postings: r.list.length, companies: r.companies, examples: [...new Set(r.list.map((p) => p.title))].slice(0, 4),
         ...(r.own ? { shares: Object.fromEntries(skills.map((s) => [s.id, store.share(r, s.id)])) } : {}) })) })) };
     } catch (e) { if (!(e instanceof RoadmapError)) throw e; return { people: [], profiles: [], database: e.message }; }
@@ -364,6 +365,7 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
         const history = turns(body.history);
         return stream((onText) => answer(model, field, store.skill(str(body.id)), history[0]?.role === "assistant" ? history.slice(1) : history, question, onText, signal));
       }
+      case "/api/look": { const { mode, lines, reset } = body; return json(res, 200, (await looks.change(await human(), { mode, lines, reset })).look); }
       case "/api/letter": return json(res, 200, { id: (await letters.write(await human(), helper, signal)).id });
       case "/api/question": return json(res, 200, await askMap({ projects, openings, sessions, letters }, helper, await human(), body.question, turns(body.history), signal));
       case "/api/explanation": return json(res, 200, await explanations.read(helper, body.profile ? await human() : null, str(body.station), str(body.text, 7000), signal));

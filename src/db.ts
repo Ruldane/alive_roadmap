@@ -45,6 +45,7 @@ create table if not exists explanations (
 create index if not exists explanations_newest on explanations (person, station, id desc);
 create table if not exists letters (
   id bigint generated always as identity primary key, person text not null references people(id), day date not null, data jsonb not null, unique (person, day));
+create table if not exists looks (person text primary key references people(id), data jsonb not null);
 create table if not exists linked (only_one boolean primary key default true check (only_one), person text not null references people(id));
 create table if not exists imported (what text primary key, at timestamptz not null default now());
 `;

@@ -66,10 +66,16 @@ const shut = () => { if (people.matches(":popover-open")) people.hidePopover(); 
 // Light, dark, or like the computer ---------------------------------------------------------------------------------
 const LOOKS = [["light", "sun", "Light", ""], ["dark", "moon", "Dark", ""], ["system", "desktop", "System", "Follows this computer"]], looks = $("#looks"), now = $("#look");
 looks.addEventListener("beforetoggle", (e) => { if (e.newState !== "open") return; const r = now.getBoundingClientRect(); looks.style.right = `${Math.max(8, innerWidth - r.right)}px`; looks.style.top = `${r.bottom + 8}px`; });
-export function drawLook() {
+let wornNow = "";
+export function drawLook(app) {
+  const me = app.human(), chosen = Object.keys(me?.look.lines ?? {}).length, key = JSON.stringify([window.look.choice, app.person, chosen]);
+  if (key === wornNow) return; wornNow = key;
+  // With a person, the choice is kept with them: an assistant sees it, and can change it.
+  const keep = (body) => { if (app.person) void app.act("/api/look", body); };
   const [, name, label] = LOOKS.find(([id]) => id === window.look.choice);
   now.replaceChildren(icon(name)); now.setAttribute("aria-label", `Look of the page: ${label}`); now.title = `Look: ${label}`;
-  looks.replaceChildren(...LOOKS.map(([id, pic, title, note]) => h("button.row", { "data-look-is": id, "aria-current": id === window.look.choice ? "true" : null, onclick: () => { window.look.choice = id; looks.hidePopover(); drawLook(); } }, icon(pic), h("strong", {}, title), note ? h("span", {}, note) : null)));
+  looks.replaceChildren(...LOOKS.map(([id, pic, title, note]) => h("button.row", { "data-look-is": id, "aria-current": id === window.look.choice ? "true" : null, onclick: () => { window.look.choice = id; looks.hidePopover(); drawLook(app); keep({ mode: id }); } }, icon(pic), h("strong", {}, title), note ? h("span", {}, note) : null)),
+    ...(chosen ? [h("button.row", { id: "reset-colors", onclick: () => { looks.hidePopover(); keep({ reset: true }); } }, icon("arrows-clockwise"), h("strong", {}, "First line colours"), h("span", {}, chosen === 1 ? "Takes back 1 chosen colour" : `Takes back ${chosen} chosen colours`))] : []));
 }
 let last = "";
 export function drawPeople(app) {

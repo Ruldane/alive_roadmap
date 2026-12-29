@@ -6,7 +6,8 @@ import { aboutLetter, isLetter, letterOf, letterPage } from "./letter.js";
 import { drawLines } from "./lines.js";
 import * as map from "./map.js";
 import { jobPage, keptPage, planPanel, profilePanel, routePage, startPage } from "./mine.js";
-import { colorOf, inkOn } from "./net.js";
+import { inkOn } from "./colors.js";
+import { colorOf } from "./net.js";
 import { offersPage } from "./offers.js";
 import { editPanel, isEmpty, newPage, originPage, stationPanel, stationsPage, waitingPage } from "./projects.js";
 import { drawLook, drawMenus, drawPeople, drawSide } from "./side.js";
@@ -55,8 +56,10 @@ const app = {
   job: () => app.role()?.id ?? "",
   skill: (id) => app.state.skills.find((s) => s.id === id),
   /** The lines and stations being drawn: those of a field, or those of a project. */
-  scene() { const p = app.project(); return p ? { map: { id: "project" }, lines: p.lines, skills: p.stations.map((s) => ({ ...s, prereqs: s.needs })) } : app.state; },
-  line(id, from = app.state) { const i = from.lines.findIndex((l) => l.id === id), color = colorOf(id, i, from.map.id); return { ...from.lines[i], number: i + 1, color, ink: inkOn(color) }; },
+  scene() { const p = app.project(); return p ? { map: { id: "project" }, place: `projects/${p.id}`, lines: p.lines, skills: p.stations.map((s) => ({ ...s, prereqs: s.needs })) } : app.state; },
+  /** The colour this person chose for a line. The general map keeps its own. */
+  tint: (id, from = app.state) => app.human()?.look.lines[`${from.place ?? from.map.id}/${id}`] ?? "",
+  line(id, from = app.state) { const i = from.lines.findIndex((l) => l.id === id), color = colorOf(id, i, from.map.id, app.tint(id, from)); return { ...from.lines[i], number: i + 1, color, ink: inkOn(color) }; },
   share: (s) => (app.aim()?.shares ? app.aim().shares[s.id] ?? 0 : app.job() ? s.demand?.byRole?.[app.job()] ?? 0 : s.demand?.overall ?? null),
   trend: (s) => (app.job() ? s.trend?.byRole?.[app.job()] : s.trend?.overall) ?? null,
   lit() {
@@ -83,7 +86,7 @@ async function load(which = app.map) {
   if (!fresh.maps?.[0]?.jobs) throw new Error("The app was updated while it was running. Stop it with Ctrl+C in its terminal, then run npm start again.");
   app.state = fresh; app.map = fresh.map.id;
   if (app.person && !fresh.database && !app.human()) { app.person = ""; visit.set("person", ""); app.projects = []; if (before) toast("This profile was deleted."); }
-  if (before) { app.at = settle(app.at); render(); }
+  if (before) { app.at = settle(app.at); wear(); render(); }
   if (before?.map.id === fresh.map.id && app.scene() === fresh) {
     const old = new Set(before.skills.map((s) => s.id)), added = fresh.skills.filter((s) => !old.has(s.id));
     if (added.length) { map.flash(added.map((s) => s.id)); toast(added.length === 1 ? `New station: ${added[0].name}` : `${added.length} new stations on the map`); }
@@ -150,27 +153,31 @@ async function arrive(want, replace = false) {
   render(moved);
   if (at.open && at.tab === "map" && !phone.matches) map.show(at.open); else if (before.open && !at.open && !moved) { map.back(); restore(); }
 }
+/** The look goes with the person. It is put on when it changes, so that a click is never undone by an answer that was on its way. */
+let worn = "";
+function wear() { const mode = app.human()?.look.mode ?? "", now = `${app.person} ${mode}`; if (now === worn) return; worn = now; if (mode) window.look.choice = mode; }
 async function setPerson(id) {
   app.person = id; visit.set("person", id); app.last = {}; app.projects = []; app.openings = { list: [], sending: [], jobs: [] }; app.sessions = NO_SESSIONS; app.letters = NO_LETTERS; app.panel = null;
   // The maps of a person come first: a field where they have no job is not where they start.
   const theirs = app.human()?.roadmaps.filter((r) => r.jobs.length).map((r) => r.map) ?? [], away = app.at.menu === "maps" && theirs.length && !theirs.includes(app.at.map);
   await arrive({ ...app.at, open: "", ...(away ? { map: theirs[0] } : {}) }, true);
+  wear();
   await Promise.allSettled([loadProjects(), loadOpenings(), loadSessions(), loadLetters(), app.refreshArticles()]);
 }
 
 // Drawing ------------------------------------------------------------------------------------------------------------
 let drawn = "";
 function render(fresh = false) {
-  const { state, at } = app, p = app.project(), scene = app.scene(), waiting = at.menu === "projects" && p && isEmpty(p);
+  const { state, at } = app, p = app.project(), scene = app.scene(), waiting = at.menu === "projects" && p && isEmpty(p), lines = scene.lines.map((l) => ({ ...l, own: app.tint(l.id, scene) }));
   const view = waiting || !["map", "list"].includes(at.tab) ? "page" : at.tab;
   document.title = `${title()} | Skills Map`;
   document.body.classList.toggle("personal", !!app.person);
   document.body.dataset.menu = at.menu;
-  drawMenus(app); drawPeople(app); drawSide(app); head();
+  drawMenus(app); drawLook(app); drawPeople(app); drawSide(app); head();
   for (const [id, on] of [["map", view === "map"], ["lines", view === "list"], ["page", view === "page"]]) $(`#${id}`).hidden = !on;
   if (view === "map") {
-    const key = JSON.stringify([document.documentElement.dataset.look, p ? `${app.person}/${p.id}` : state.map.id, scene.lines, scene.skills.map((x) => [x.id, x.name, x.line, x.prereqs])]);
-    if (key !== drawn) { const first = !drawn || JSON.parse(drawn)[1] !== JSON.parse(key)[1]; drawn = key; map.draw(scene); map.fit(0); if (first) map.reveal(); }
+    const key = JSON.stringify([document.documentElement.dataset.look, p ? `${app.person}/${p.id}` : state.map.id, lines, scene.skills.map((x) => [x.id, x.name, x.line, x.prereqs])]);
+    if (key !== drawn) { const first = !drawn || JSON.parse(drawn)[1] !== JSON.parse(key)[1]; drawn = key; map.draw({ ...scene, lines }); map.fit(0); if (first) map.reveal(); }
     legend(); keys(); paint();
   } else if (view === "list") drawLines($("#lines"), app);
   else fill($("#page"), page(), fresh);
@@ -349,11 +356,10 @@ function listen() {
 }
 
 try {
-  drawLook();
   await document.fonts.load('620 25px "Sofia Sans Semi Condensed Variable"');
   const want = read(location.hash), first = want.map && want.map !== "projects" ? want.map : "ai";
   await load(first).catch((e) => { if (first === "ai") throw e; return load("ai"); });
   if (app.person) await Promise.allSettled([mine("/api/projects", []).then((x) => { app.projects = x; }), mine("/api/openings", app.openings).then((x) => { app.openings = x; }), mine("/api/sessions", app.sessions).then((x) => { app.sessions = x; }), mine("/api/letters", app.letters).then((x) => { app.letters = x; })]);
-  await arrive(want, true);
+  await arrive(want, true); wear();
   document.body.classList.add("ready"); listen(); void app.refreshArticles();
 } catch (e) { toast(e.message, true); console.error(e); }

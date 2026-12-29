@@ -42,7 +42,7 @@ test("the real program answers over stdio, reads the map without the database, a
 test("a client can read the map", async (t) => {
   const { client, call } = await connect(t);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 83);
+  assert.equal(tools.length, 85);
   assert.ok(tools.every((x) => x.description && x.annotations));
   assert.equal((await call("get_overview")).data.skills, 3);
   assert.deepEqual((await call("search_skills", { job: "ai-engineer" })).data.skills.map((s: { id: string; demand: string }) => [s.id, s.demand]), [["python", "100%"], ["rag", "50%"], ["evals", "25%"]]);
@@ -235,4 +235,11 @@ test("a client can keep an explanation, start from a document, read the letter a
   const letter = (await call("get_letter")).data; assert.ok(!letter.now && /^\d{4}/.test(letter.next_count)); assert.match((await call("write_letter")).text, /nothing to compare yet/);
   const all = (await call("get_whole_picture")).data; assert.deepEqual([all.profile, all.fields[0].jobs[0].job, all.projects[0].project], ["Robin", "AI Engineer", "Club"]);
   assert.equal((await call("change_settings", { letter: false })).data.letter, false); assert.equal((await store.profile(me)).status.rag, undefined);
+});
+test("a client can change the look of the page for one person", async (t) => {
+  const { call, store } = await connect(t); await store.createProfile({ name: "Robin", jobs: ["ai-engineer"] });
+  const first = (await call("get_look", { map: "ai" })).data; assert.deepEqual([first.mode, first.maps.ai.map((l: { line: string; chosen: boolean }) => [l.line, l.chosen])], [null, [["ai/base", false], ["ai/agents", false]]]);
+  const made = (await call("change_look", { mode: "system", lines: [{ line: "ai/agents", color: "#000080" }] })).data;
+  assert.deepEqual([made.mode, made.own_colours, made.changed[0].color, made.changed[0].in_the_dark !== "#000080"], ["system", 1, "#000080", true]);
+  assert.match((await call("change_look", { lines: [{ line: "ai/ghost", color: "#000080" }] })).text, /no line/); assert.match((await call("get_look", { map: "ghost" })).text, /no map/);
 });

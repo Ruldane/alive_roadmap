@@ -13,6 +13,7 @@
 - **Understanding**: `get_explanation`, `record_explanation`
 - **Reading**: `list_articles`, `mark_article`, `suggest_article`, `find_articles_now`, `get_letter`, `write_letter`
 - **Other apps and proof**: `link_apps`, `get_unsent`, `mark_sent`, `send_again`, `import_levels`, `answer_levels`, `course_for_skill`, `get_proof_brief`, `record_proof`
+- **The look**: `get_look`, `change_look`
 - **Change a map**: `create_map`, `update_map`, `delete_map`, `change_settings`, `list_proposals`, `answer_proposal`, `copy_skill`, `create_skill`, `update_skill`, `delete_skill`, `propose_skill`, `add_resource`, `remove_resource`, `set_coverage`, `add_expert`, `recheck_links`, `refresh_demand`
 
 `map` is "ai" when left out. `profile` can be left out when the map has only one.
