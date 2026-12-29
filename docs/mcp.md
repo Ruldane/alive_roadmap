@@ -6,7 +6,7 @@
 - **Look**: `list_maps`, `get_overview`, `search_skills`, `get_skill`, `get_trends`, `list_experts`, `read_recent_postings`, `get_uncovered`
 - **People**: `list_profiles`, `get_profile`, `create_profile`, `update_profile`, `delete_profile`, `set_status`
 - **Jobs**: `find_job`, `add_job`, `plan_job`, `update_job`, `remove_job`, `get_route`
-- **Projects**: `list_projects`, `get_project`, `create_project`, `draw_project`, `update_project`, `build_project_now`, `delete_project`, and for one station `set_project_station`, `remove_project_station`, `mark_project_station`, `add_project_link`, `remove_project_link`
+- **Projects**: `list_projects`, `get_project`, `create_project`, `read_offer_gaps`, `create_project_from_offer`, `draw_project`, `update_project`, `build_project_now`, `delete_project`, and for one station `set_project_station`, `remove_project_station`, `mark_project_station`, `add_project_link`, `remove_project_link`
 - **Fresh offers**: `list_openings`, `suggest_opening`, `find_openings_now`, `get_opening`, `mark_opening_sent`, `hide_opening`
 - **Offers the person brought**: `read_posting`, `import_offers`, `update_offer`, `best_next_skills`
 - **Reading**: `list_articles`, `mark_article`, `suggest_article`, `find_articles_now`

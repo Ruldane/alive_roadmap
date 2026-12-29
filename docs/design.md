@@ -60,5 +60,14 @@ See every skill that 2026 AI jobs in tech ask for, learn each one from recognise
 - **An offer belongs to one job for good**, by address and by title and company. This is a rule of the database class, not a wish in a prompt.
 - **The click on Send is the approval.** One run makes one call to one tool, and the text is the one the app holds.
 
+## From an offer to a project, December 29, 2026
+
+**Asked for by the user**, from a list of six ideas: what is missing for an offer becomes a small project that proves it.
+
+**Chosen by the builder**
+- **Learning is not proof.** A skill counts as shown only by a station where something is built, and the code refuses a map that skips one.
+- **The words are those of the offer**, found or checked by code. The person chooses the skills: Claude does not decide what they lack.
+- **It must fit in the time.** An application does not wait three months.
+
 ## Not included
 Accounts and passwords (a profile is a name on this computer), hosting, a mobile app, automatic additions to a map.

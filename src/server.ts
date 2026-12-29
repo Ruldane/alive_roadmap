@@ -15,6 +15,7 @@ import { AI_MAP } from "./maps.ts";
 import { forApps, openingGoal, Openings, SOURCES, wants, type Sources } from "./openings.ts";
 import { People } from "./people.ts";
 import { nextBest, type Profile } from "./profiles.ts";
+import { projectFromOffer, readOffer } from "./fromoffer.ts";
 import { Projects, PROJECTS } from "./projects.ts";
 import { briefFor, readRepo, reviewRepo, type ReadRepo } from "./proof.ts";
 import { MAX_AGE_MONTHS, today } from "./rules.ts";
@@ -160,6 +161,7 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
       if (path === "/api/state") return json(res, 200, await state(store));
       // Projects and fresh offers belong to a person, and to no map.
       if (path === "/api/projects") return json(res, 200, await projects.views((await atlas.people.find(searchParams.get("profile") || "?")).id));
+      if (path === "/api/offer/asks") { const { text: _, ...o } = await readOffer(atlas, openings, (await atlas.people.find(searchParams.get("profile") || "?")).id, searchParams.get("offer") ?? ""); return json(res, 200, o); }
       if (path === "/api/openings") {
         const { id } = await atlas.people.find(searchParams.get("profile") || "?"), jobs = await wants(atlas, projects, id), seen = new Map((await Promise.all([...new Set(jobs.map((w) => w.map))].map(async (m) => (await articles.searches(m)).map((x) => [`${m}|${x.goal}`, x] as const)))).flat());
         return json(res, 200, { list: await openings.list(id), sending: [...sending], jobs: jobs.map((w) => ({ map: w.map, job: w.job, name: w.name, search: seen.get(`${w.map}|${openingGoal(id, w.job)}`) ?? null })) });
@@ -233,6 +235,11 @@ export function createApp({ atlas, search = findArticles, model, hasKey, cap, re
         const person = body.profile ? await human() : (await atlas.people.create(str(body.person, 40).trim() || "Me")).id, p = await projects.create(person, { description: body.description, ...(body.name ? { name: body.name } : {}), ...(body.hoursPerWeek ? { hoursPerWeek: body.hoursPerWeek } : {}) });
         await build(projects, person, p.id, { model: hasKey ? model : null, run: runner });
         return json(res, 200, { profile: person, id: p.id });
+      }
+      case "/api/project/from-offer": {
+        const p = await projectFromOffer(projects, openings, await human(), { offer: body.offer, asks: body.asks, weeks: body.weeks, hoursPerWeek: body.hoursPerWeek, idea: body.idea });
+        await build(projects, p.person, p.id, { model: hasKey ? model : null, run: runner });
+        return json(res, 200, { id: p.id });
       }
       case "/api/project/build": await build(projects, await human(), str(body.id), { model: hasKey ? model : null, run: runner, ...(body.station ? { station: str(body.station) } : {}) }); return json(res, 202, {});
       case "/api/project/edit": await projects.edit(await human(), str(body.id), body.changes); return json(res, 200, {});

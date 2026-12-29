@@ -8,7 +8,7 @@
 | `side.js` | the five menus, the list of the open one, the menu of people |
 | `net.js`, `map.js` | geometry of the lines and names, then the drawing in SVG, zoom and pan |
 | `lines.js` | the same map as vertical strips, in the List tab |
-| `projects.js` | a new project, its stations, one station, its settings |
+| `projects.js` | a new project, one made from an offer, its stations, one station, its settings |
 | `mine.js` | jobs, routes, the offers a person keeps, the profile |
 | `offers.js`, `articles.js` | fresh offers and articles: the same lists serve a menu and the tab of a job or project |
 | `skill.js`, `week.js` | the panel of a station, the panels of the market |

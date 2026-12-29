@@ -1,13 +1,48 @@
 // A project: any subject, in the person's own words. Claude draws its map; the person changes it and adds their own links.
-import { day, h, icon, link, toast } from "./dom.js";
-import { alert, busy, draft, forget, input, work } from "./kit.js";
+import { api, day, h, icon, link, toast } from "./dom.js";
+import { alert, busy, draft, forget, input, names, work } from "./kit.js";
 import { journey } from "./mine.js";
 import { heading, lessonParts, markButtons } from "./skill.js";
 
 const TYPE = { article: "Article", video: "Video", course: "Course", docs: "Docs" }, IDEAS = ["Cook simple French dishes at home", "Put a small web application online with Kubernetes", "Set up a customer database for a company, and document it"];
 export const isEmpty = (p) => !p.stations.length;
 
+/** From here a project starts: `ref` names an offer, fresh or kept. */
+export const projectOf = (app, ref) => app.projects.find((p) => p.offer?.ref === ref);
+export const fromOffer = (app, ref) => { const p = projectOf(app, ref); return h("button.btn", { "data-offer": ref, onclick: () => void app.go(p ? { menu: "projects", id: p.id, tab: "" } : { menu: "projects", id: "new", tab: "", open: ref }) }, icon("compass-tool"), p ? "Open its project" : "Make a project from it"); };
+const MOST = 5;
+function offerPage(app, again) {
+  const ref = app.at.open, d = draft(app, `from ${ref}`, () => ({ offer: null, asks: new Set(), weeks: 3, hours: app.human().roadmaps[0]?.hoursPerWeek ?? 8, idea: "" })), o = d.offer, plain = () => void app.go({ id: "new", tab: "", open: "" });
+  if (!o && !d.asked) { d.asked = true; void api(`/api/offer/asks?${new URLSearchParams({ profile: app.person, offer: ref })}`).then((x) => { d.offer = x; d.asks = new Set(x.asks.filter((a) => !a.known && a.need !== "plus").slice(0, 3).map((a) => a.id)); }, (e) => { d.error = e.message; }).then(again); }
+  if (!o) return [h("div.blank", {}, d.error ? [h("h2", {}, "This offer cannot be read"), h("p", {}, d.error), h("button.btn", { onclick: plain }, "Start another project")] : busy("Reading the offer…"))];
+  const at = o.company ? `${o.title} at ${o.company}` : o.title, lack = o.asks.filter((a) => !a.known), have = o.asks.filter((a) => a.known), full = d.asks.size >= MOST;
+  const pick = (a) => h("li", {}, h("label.want", {}, h("input", { type: "checkbox", checked: d.asks.has(a.id), disabled: full && !d.asks.has(a.id), onchange: (e) => { if (e.target.checked) d.asks.add(a.id); else d.asks.delete(a.id); again(); } }), h("span", {}, h("strong", {}, a.name), a.need === "plus" ? h("em", {}, "a plus") : null, a.quote ? h("q", {}, a.quote) : null)));
+  return [h("form.sheet.narrow.start", { onsubmit: (e) => { e.preventDefault(); void work(d, "Starting…", again, async () => {
+    const { id } = await app.post("/api/project/from-offer", { offer: ref, asks: [...d.asks], weeks: d.weeks, hoursPerWeek: d.hours, idea: d.idea });
+    await app.loadProjects(); forget(app, `from ${ref}`);
+    await app.go({ menu: "projects", id, tab: "" });
+  }); } },
+    h("p.lead", {}, "One small thing to build, that shows ", o.company ? h("strong", {}, o.company) : "this company", " what you cannot show yet."), h("p.quiet", {}, o.url ? link(o.url, {}, at) : at),
+    o.asks.length ? null : h("p.warn", {}, "No skill of the maps was found in this offer. Start a project in your own words instead."),
+    lack.length ? h("section", {}, h("h2", {}, "It asks for, and you have not marked as known"), h("ul.picks", {}, lack.map(pick))) : o.asks.length ? h("p", {}, h("strong", {}, "You know everything it asks for on this map."), " A project can still show it.") : null,
+    have.length ? h("section", {}, h("h2", {}, "You know these. Add one if you want to show it"), h("ul.picks", {}, have.map(pick))) : null,
+    o.asks.length ? [h("p.quiet", { role: "status" }, full ? `${MOST} is the most: a small project shows a few things well.` : `${d.asks.size} chosen, ${MOST} at most. Two or three is best.`),
+      h("div.line", {}, h("label.short", { for: "offer-weeks" }, "Weeks you have", input(d, "weeks", { id: "offer-weeks", type: "number", min: 1, max: 12, required: true })), h("label.short", { for: "offer-hours" }, "Hours a week", input(d, "hours", { id: "offer-hours", type: "number", min: 1, max: 80, required: true }))),
+      h("label.idea", { for: "offer-idea" }, "What would you like to build? (optional)", input(d, "idea", { id: "offer-idea", rows: 3, maxlength: 1000 })),
+      h("button.go.large", { type: "submit", disabled: !!d.working || !d.asks.size }, d.working || "Make the project")] : null, alert(d.error),
+    o.asks.length ? h("p.quiet", {}, "Claude reads the offer and draws the project in five to ten minutes. You can do something else meanwhile. It never says more than what you really build.") : h("button.btn", { type: "button", onclick: plain }, "Start a project"))];
+}
+/** What the offer asks for, and where the project shows it. */
+export function forOfferPage(app) {
+  const p = app.project(), o = p.offer, scene = app.scene(), done = (s) => ["known", "proven"].includes(s.status), by = (a) => p.stations.filter((s) => s.proves?.includes(a.id)), ready = o.asks.filter((a) => by(a).some(done)).length;
+  return [h("div.sheet.narrow", {}, h("h2.big", {}, o.title), h("p", {}, [o.company, `${o.weeks} ${o.weeks === 1 ? "week" : "weeks"} to finish`].filter(Boolean).join(", "), ". ", o.url ? link(o.url, {}, "Open the offer") : null),
+    h("p.sum", {}, h("strong", {}, ready === o.asks.length ? "You can show everything you chose." : `You can show ${ready} of the ${o.asks.length} things you chose.`), " One counts when you mark a station that builds it as known."),
+    h("ul.shows", {}, o.asks.map((a) => { const list = by(a); return h("li", { class: list.some(done) ? "yes" : "" }, h("h3", {}, a.name), a.quote ? h("q", {}, a.quote) : null, h("div.chips", {}, list.length ? list.map((s) => h("button.chip", { class: `chip ${s.status}`, style: { "--c": app.line(s.line, scene).color }, onclick: () => app.open("station", s.id) }, h("i", { "aria-hidden": "true" }), s.name)) : h("span.quiet", {}, "No station shows it any more."))); })),
+    o.left.length ? h("p.quiet", {}, `It also asks for ${names(o.left)}. This project does not show ${o.left.length === 1 ? "it" : "them"}.`) : null)];
+}
+
 export function newPage(app, again) {
+  if (app.at.open && app.human()) return offerPage(app, again);
   const me = app.human(), d = draft(app, "project", () => ({ description: "", hours: 8, person: "" }));
   if (app.state.database) return [h("p.warn", {}, app.state.database)];
   return [h("form.sheet.narrow.start", { onsubmit: (e) => { e.preventDefault(); void work(d, "Starting…", again, async () => {
@@ -49,7 +84,7 @@ export function stationPanel(app, again) {
   return [
     heading(l, s.name, lesson.summary, `Stop ${at + 1} of ${p.stations.length}, ${s.hours} hours`),
     s.status === "proven" ? h("p.gold", {}, h("i", { "aria-hidden": "true" }), h("span", {}, h("strong", {}, "Proven. "), `On the ${s.field} map.`)) : markButtons(s.status, mark),
-    h("section", {}, h("h3", {}, "In this project"), h("p", {}, s.why)),
+    h("section", {}, h("h3", {}, "In this project"), h("p", {}, s.why), s.proves?.length && p.offer ? h("p.quiet", {}, `It shows ${names(p.offer.asks.filter((a) => s.proves.includes(a.id)).map((a) => a.name))} to ${p.offer.company || "the company"}.`) : null),
     h("section", {}, h("h3", {}, "What it is"), h("p", {}, lesson.what)),
     h("section", {}, h("h3", {}, "What to learn"), h("ol.track", { style: { "--c": l.color, "--on": l.ink } }, lesson.learn.map((x) => h("li", {}, h("strong", {}, x))))),
     h("section", {}, h("h3", {}, "Sources"),

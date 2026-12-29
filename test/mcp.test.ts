@@ -42,7 +42,7 @@ test("the real program answers over stdio, reads the map without the database, a
 test("a client can read the map", async (t) => {
   const { client, call } = await connect(t);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 72);
+  assert.equal(tools.length, 74);
   assert.ok(tools.every((x) => x.description && x.annotations));
   assert.equal((await call("get_overview")).data.skills, 3);
   assert.deepEqual((await call("search_skills", { job: "ai-engineer" })).data.skills.map((s: { id: string; demand: string }) => [s.id, s.demand]), [["python", "100%"], ["rag", "50%"], ["evals", "25%"]]);
@@ -199,4 +199,18 @@ test("a proposal is accepted only once its station is complete", async (t) => {
   assert.match((await call("answer_proposal", { id: "graphql", accept: true })).text, /4 points/);
   await call("answer_proposal", { id: "graphql", accept: false });
   assert.deepEqual([(await call("list_proposals")).data, store.proposals()[0].dismissed], [[], true]);
+});
+test("an offer becomes a project through the tools", async (t) => {
+  const { call, store } = await connect(t);
+  await call("create_profile", { name: "Robin", jobs: ["ai-engineer"] });
+  const me = (await store.profiles())[0].id, own = { ...lesson(), why: undefined };
+  await store.changeProfile(me, (p) => { p.offers.push({ id: "acme", title: "Engineer", company: "Acme", from: "pasted", open: true, added: "2026-05-01", by: "claude", skills: [{ id: "rag", need: "must", quote: "RAG in production" }], notOnMap: [] }); });
+  const offer = "kept:ai:acme", gaps = (await call("read_offer_gaps", { offer })).data;
+  assert.deepEqual(gaps.asks, [{ id: "ai/rag", name: "RAG", need: "must", known: false, quote: "RAG in production" }]);
+  const map = (proves: string[]) => ({ summary: "Build it.", lines: [{ id: "a", name: "Build" }], stations: [{ name: "Load", line: "a", hours: 2, why: "x", lesson: own }, { name: "Search", line: "a", needs: ["Load"], hours: 5, why: "x", lesson: own, proves }, { name: "Show", line: "a", hours: 1, why: "x", lesson: own }] });
+  assert.match((await call("create_project_from_offer", { offer, asks: ["ai/rag"], map: map([]) })).text, /Nothing in this map shows/);
+  assert.deepEqual((await call("list_projects")).data.projects, [], "a refused map leaves nothing behind");
+  const { project } = (await call("create_project_from_offer", { offer, asks: ["ai/rag"], map: map(["ai/rag"]) })).data;
+  assert.deepEqual(project.made_for_offer.asks[0].shown_by, [{ station: "search", status: "unmarked" }]);
+  assert.equal((await call("read_offer_gaps", { offer })).data.project, project.id);
 });

@@ -1,6 +1,7 @@
 // Fresh offers: published in the last 24 hours, one short list for each job. Nothing passes the rules, nothing is shown.
 import { ago, h, icon, link, time, toast } from "./dom.js";
 import { alert, busy, draft, names } from "./kit.js";
+import { fromOffer } from "./projects.js";
 
 /** All the jobs, or only one of them. */
 export function offersPage(app, only) {
@@ -33,6 +34,6 @@ function offer(app, o) {
     h("div", {}, h("h3", {}, link(o.url, {}, o.title)), h("p.firm", {}, o.company),
       h("p.facts", {}, h("strong", {}, o.salary), h("span", {}, icon("map-pin"), o.place), h("span", {}, icon("clock"), ago(o.posted)), h("span", {}, "From ", link(o.url, {}, o.source)))),
     h("div.does", {}, both ? h("p.sent", { role: "status" }, icon("check-circle"), `In ${where}`) : going ? busy("Claude Code is adding it to your apps…") : h("button.go", { id: `send-${o.id}`, onclick: send }, icon("paper-plane-tilt"), where ? `Send to ${o.sent.tremplin ? "Resume Studio" : "Tremplin"}` : "Send to Tremplin and Resume Studio"),
-      both || going ? null : h("button.plain", { onclick: async () => { try { await app.post("/api/opening/hide", { id: o.id }); await app.loadOpenings(); } catch (e) { toast(e.message, true); } } }, "Not for me")),
+      fromOffer(app, `fresh:${o.id}`), both || going ? null : h("button.plain", { onclick: async () => { try { await app.post("/api/opening/hide", { id: o.id }); await app.loadOpenings(); } catch (e) { toast(e.message, true); } } }, "Not for me")),
     alert(d.error));
 }

@@ -2,7 +2,7 @@
 // A station that a field map already has is taken from there, with its lesson, its sources and what the person knows. The others carry their own.
 import { z } from "zod";
 import type { Query, Row } from "./db.ts";
-import { higher, statusIn, type Marked, type Profile } from "./profiles.ts";
+import { higher, statusIn, type Marked, type Need, type Profile } from "./profiles.ts";
 import { today } from "./rules.ts";
 import { Lesson, Status } from "./schema.ts";
 import { parse, RoadmapError, slug, type Atlas, type Store } from "./store.ts";
@@ -25,6 +25,7 @@ export const NewStation = z.object({
   why: text(300).describe("One sentence: what it is for in this project."),
   from: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/).optional().describe("Only when a field map has this very station: \"map/skill\", such as \"ai/kubernetes\". Its lesson and sources are used, so leave `lesson` out."),
   lesson: StationLesson.optional().describe("Needed without `from`."),
+  proves: z.array(z.string().max(120)).max(8).optional().describe("Only in a project made from an offer: ids of what the offer asks for and that the result of this station shows. Only on a station where something is built, so never with `from`."),
 });
 export const Drawing = z.object({
   name: text(60).optional().describe("A short name for the project, when it has none."),
@@ -40,10 +41,14 @@ export const NewLink = z.object({
 });
 /** `unread`: a page the person added and that the app could not open. */
 export type Link = { url: string; title: string; type: "article" | "video" | "course" | "docs"; by: string; note: string; date: string | null; added: string; from: "claude" | "you"; unread?: string };
-export type Station = { id: string; name: string; line: string; needs: string[]; hours: number; why: string; from?: string; lesson?: z.infer<typeof StationLesson>; links: Link[]; is?: Marked; on?: string };
+export type Station = { id: string; name: string; line: string; needs: string[]; hours: number; why: string; from?: string; lesson?: z.infer<typeof StationLesson>; proves?: string[]; links: Link[]; is?: Marked; on?: string };
+/** What an offer asks for: a station of a field map (`ai/rag`), or a name of its own. */
+export type Ask = { id: string; name: string; need: Need["need"]; quote?: string };
+/** The offer a project was made from. `left`: what it also asks for and that the project does not show. */
+export type ForOffer = { ref: string; title: string; company: string; url?: string; weeks: number; asks: Ask[]; left: string[]; text?: string };
 export type Project = {
   id: string; name: string; description: string; hoursPerWeek: number; created: string; made: string | null; summary: string; job?: string;
-  lines: { id: string; name: string }[]; stations: Station[]; work: { step: string; since: string } | null; problem?: string;
+  lines: { id: string; name: string }[]; stations: Station[]; work: { step: string; since: string } | null; problem?: string; offer?: ForOffer;
 };
 export type Owned = Project & { person: string };
 
@@ -57,7 +62,7 @@ export function toStations(atlas: Atlas, d: z.infer<typeof Drawing>, old: Statio
     if (s.from) { const [map, skill] = s.from.split("/"); atlas.get(map).skill(skill); } else if (!s.lesson) throw new RoadmapError(`"${s.name}" needs a lesson, or \`from\` when a field map has this station.`);
     const id = slug(s.name), needs = [...new Set(s.needs.map((n) => ids.get(n.toLowerCase()) ?? n))].filter((n) => n !== id), lost = needs.filter((n) => !real.has(n)), was = before.get(s.from ?? id);
     if (lost.length) throw new RoadmapError(`"${s.name}" comes after stations that are not in this project: ${lost.join(", ")}.`);
-    return { id, name: s.name, line: s.line, needs, hours: s.hours, why: s.why, ...(s.from ? { from: s.from } : { lesson: s.lesson }), links: was?.links ?? [], ...(was?.is ? { is: was.is, on: was.on } : {}) };
+    return { id, name: s.name, line: s.line, needs, hours: s.hours, why: s.why, ...(s.from ? { from: s.from } : { lesson: s.lesson }), ...(s.proves?.length ? { proves: [...new Set(s.proves)] } : {}), links: was?.links ?? [], ...(was?.is ? { is: was.is, on: was.on } : {}) };
   });
   const byId = new Map(out.map((s) => [s.id, s])), state = new Map<string, "open" | "done">(), order: Station[] = [];
   const visit = (s: Station) => {
@@ -67,6 +72,18 @@ export function toStations(atlas: Atlas, d: z.infer<typeof Drawing>, old: Statio
   };
   out.forEach(visit);
   return order;
+}
+/** A project made from an offer ends with something to show. Each thing asked for is shown by a station where something is built, and all of it fits in the time there is. */
+export function checkOffer(offer: ForOffer, stations: Station[], hoursPerWeek: number): void {
+  const ids = new Set(offer.asks.map((a) => a.id)), named = offer.asks.map((a) => a.id).join(", "), time = offer.weeks * hoursPerWeek, sum = stations.reduce((n, s) => n + s.hours, 0);
+  for (const s of stations) {
+    const odd = s.proves?.find((id) => !ids.has(id));
+    if (odd) throw new RoadmapError(`"${s.name}" proves "${odd}", which was not chosen from this offer. Chosen: ${named}.`);
+    if (s.from && s.proves) throw new RoadmapError(`"${s.name}" is a station of a field map: it teaches. Put \`proves\` on a station of this project where something is built.`);
+  }
+  const bare = offer.asks.filter((a) => !stations.some((s) => s.proves?.includes(a.id)));
+  if (bare.length) throw new RoadmapError(`Nothing in this map shows: ${bare.map((a) => `${a.name} (${a.id})`).join(", ")}. Add it to \`proves\` on the station whose result shows it.`);
+  if (sum > time * 1.1) throw new RoadmapError(`This map takes ${sum} hours, and there are ${time}: ${offer.weeks} weeks at ${hoursPerWeek} hours. Make the project smaller.`);
 }
 /** This computer and its network are not web pages. */
 export const local = (host: string) => /^(localhost|\[?::1\]?|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(local|localhost|internal)$|^\[?f[cde]|^[^.]+$/i.test(host);
@@ -116,14 +133,14 @@ export class Projects {
     if (!found) throw new RoadmapError(`There is no project "${ref}". Projects: ${all.map((p) => p.id).join(", ") || "none"}.`);
     return found;
   }
-  async create(person: string, input: unknown): Promise<Owned> {
+  async create(person: string, input: unknown, offer?: ForOffer): Promise<Owned> {
     const v = parse(NewProject, input), all = await this.list(person), name = v.name ?? firstWords(v.description);
     if (all.length >= MAX_PROJECTS) throw new RoadmapError(`${MAX_PROJECTS} projects is the limit. Delete one first.`);
     return this.db.tx(async (q) => {
       const ids = new Set((await q("select id from projects where person = $1", [person])).map((r) => r.id)), base = slug(name) || "project";
       let id = base;
       for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
-      const p: Project = { id, name, description: v.description, hoursPerWeek: v.hoursPerWeek, created: today(), made: null, summary: "", lines: [], stations: [], work: null };
+      const p: Project = { id, name, description: v.description, hoursPerWeek: v.hoursPerWeek, created: today(), made: null, summary: "", lines: [], stations: [], work: null, ...(offer ? { offer } : {}) };
       await q("insert into projects (person, id, data) values ($1, $2, $3)", [person, id, JSON.stringify(p)]);
       await this.tell(q);
       return { ...p, person };
@@ -155,9 +172,11 @@ export class Projects {
   async draw(person: string, id: string, input: unknown): Promise<Project> {
     const d = parse(Drawing, input);
     return this.change(person, id, (p) => {
-      p.stations = toStations(this.atlas, d, p.stations);
+      const stations = toStations(this.atlas, d, p.stations);
+      if (p.offer) checkOffer(p.offer, stations, p.hoursPerWeek);
+      p.stations = stations;
       const used = new Set(p.stations.map((s) => s.line));
-      Object.assign(p, { lines: d.lines.filter((l) => used.has(l.id)), summary: d.summary, made: today(), job: d.job, name: d.name && p.name === firstWords(p.description) ? d.name : p.name });
+      Object.assign(p, { lines: d.lines.filter((l) => used.has(l.id)), summary: d.summary, made: today(), job: p.offer ? undefined : d.job, name: d.name && p.name === firstWords(p.description) ? d.name : p.name });
       delete p.problem;
       if (p.work) p.work.step = "Looking for sources";
       return structuredClone(p);
@@ -166,9 +185,9 @@ export class Projects {
   private at(p: Project, station: string) { const s = p.stations.find((x) => x.id === station); if (!s) throw new RoadmapError(`There is no station "${station}" in this project. Stations: ${p.stations.map((x) => x.id).join(", ")}.`); return s; }
   async setStation(person: string, id: string, station: string | null, input: unknown) {
     return this.change(person, id, (p) => {
-      const old = station ? this.at(p, station) : null, base = old && { name: old.name, line: old.line, needs: old.needs, hours: old.hours, why: old.why, from: old.from, lesson: old.lesson }, next = parse(NewStation, { ...base, ...(input as object) });
+      const old = station ? this.at(p, station) : null, base = old && { name: old.name, line: old.line, needs: old.needs, hours: old.hours, why: old.why, from: old.from, lesson: old.lesson, proves: old.proves }, next = parse(NewStation, { ...base, ...(input as object) });
       const rename = (n: string) => (n === old?.id ? slug(next.name) : n), others = p.stations.filter((s) => s !== old).map((s) => ({ ...s, needs: s.needs.map(rename) }));
-      const all = toStations(this.atlas, { summary: "x", lines: p.lines, stations: [...others, next].map((s) => ({ name: s.name, line: s.line, needs: s.needs, hours: s.hours, why: s.why, from: s.from, lesson: s.lesson })) }, p.stations);
+      const all = toStations(this.atlas, { summary: "x", lines: p.lines, stations: [...others, next].map((s) => ({ name: s.name, line: s.line, needs: s.needs, hours: s.hours, why: s.why, from: s.from, lesson: s.lesson, proves: s.proves })) }, p.stations);
       const mine = all.find((s) => s.id === slug(next.name))!;
       if (old) Object.assign(mine, { links: old.links, ...(old.is ? { is: old.is, on: old.on } : {}) });
       p.stations = all;
@@ -210,7 +229,8 @@ export class Projects {
   private store(map: string): Store | null { return this.atlas.ids().includes(map) ? this.atlas.get(map) : null; }
   /** The project as the page and the tools show it: marks, lessons and sources of the field maps are read now, never copied. */
   view(p: Owned, profiles: Map<string, Profile[]>) {
-    return { ...p, work: working(p) ? p.work : null, problem: p.work && !working(p) ? "Claude stopped before the end. Try again." : p.problem, stations: p.stations.map((s) => {
+    const { text: _, ...offer } = p.offer ?? {} as ForOffer;
+    return { ...p, offer: p.offer ? offer : undefined, work: working(p) ? p.work : null, problem: p.work && !working(p) ? "Claude stopped before the end. Try again." : p.problem, stations: p.stations.map((s) => {
       const [map, id] = s.from?.split("/") ?? [], store = map ? this.store(map) : null, k = store?.roadmap().skills.find((x) => x.id === id), there = k ? statusIn(profiles.get(map)?.find((x) => x.id === p.person), id) : "unmarked", own = s.is ?? "unmarked", experts = new Map(store?.experts().map((e) => [e.id, e.name]));
       return { ...s, status: higher(there, own) ? there : own, ...(k ? { name: k.name, field: store!.info().name, lesson: k.lesson } : {}),
         sources: (k?.resources ?? []).filter((r) => r.checked.ok).slice(0, 6).map((r) => ({ url: r.url, title: r.title, type: r.type, by: experts.get(r.expert) ?? r.author ?? "", note: r.note, date: r.updated ?? r.published ?? null })) };

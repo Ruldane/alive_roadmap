@@ -7,8 +7,8 @@ One line per theme, one station per skill, and sources whose page was opened and
 
 ![Node 24](https://img.shields.io/badge/Node-24+-00843D)
 ![TypeScript, no build](https://img.shields.io/badge/TypeScript-no_build_step-0A2F8F)
-![MCP server, 72 tools](https://img.shields.io/badge/MCP_server-72_tools-C13F8E)
-![144 tests](https://img.shields.io/badge/tests-144-FFCE00)
+![MCP server, 74 tools](https://img.shields.io/badge/MCP_server-74_tools-C13F8E)
+![151 tests](https://img.shields.io/badge/tests-151-FFCE00)
 
 [Start it](#start-it) · [What you can do](#what-you-can-do) · [How it works](#how-it-works) · [MCP server](#connect-the-mcp-server) · [Limits](#limits-to-know)
 
@@ -100,6 +100,8 @@ Each job has its own Offers tab, with up to five offers a day. (The two above ar
 
 An offer is never shown twice, in no other job and on no other day. Most days have few that pass, and then the tab says so. One button puts an offer in Tremplin and Resume Studio, two companion apps, if you have them. Nothing is sent to an employer.
 
+**Something to show for an offer.** "Make a project from it" lists what the offer asks for, in its own words, starting with what you have not marked as known. Choose two or three, say how many weeks you have, and Claude draws one small thing to build. The app refuses a plan that leaves one of them unshown, or that does not fit in your time.
+
 ### Change field, or read it on a phone
 
 <table>
@@ -162,12 +164,12 @@ About 5,800 lines, no framework, no build step. Node runs the TypeScript directl
 
 ```
 src/        server.ts (web app), mcp.ts (MCP server), daily.ts and weekly.ts (updates)
-            projects.ts and build.ts (a roadmap for anything), openings.ts (fresh offers)
+            projects.ts, build.ts and fromoffer.ts (a roadmap for anything), openings.ts (fresh offers)
             store.ts, people.ts, projects.ts, articles.ts and openings.ts are the only doors to the data
 public/     the page: net.js computes the lines, map.js draws them
 data/       the four maps, their experts, and the postings that were counted
 docs/       one short file per part of the project
-test/       144 tests, with a real MCP client and an in-memory Postgres
+test/       151 tests, with a real MCP client and an in-memory Postgres
 ```
 
 To go further, read [the architecture](docs/architecture.md), [the design decisions](docs/design.md), [the source rules](docs/sources.md), [how the market is counted](docs/market.md), [projects](docs/projects.md) and [fresh offers](docs/openings.md).
@@ -201,11 +203,12 @@ Then just talk to it:
 
 - "Create a profile for me. I want to become an AI Engineer and I have 8 hours a week."
 - "I want to learn to cook simple French dishes. Make me a roadmap for it."
+- "What does this offer ask for that I cannot show? Make a two-week project from it."
 - "Find fresh offers for my jobs, and put the second one in Tremplin and Resume Studio."
 - "Here is a job posting. Which skills am I missing?"
 - "Add a skill about browser agents, with three good sources."
 
-The 72 tools read the maps, manage profiles and jobs, draw projects, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
+The 74 tools read the maps, manage profiles and jobs, draw projects, find and pass on offers, record proofs, and add skills, sources or a whole new field. [docs/mcp.md](docs/mcp.md) explains how they work.
 
 ## Turn on the options
 

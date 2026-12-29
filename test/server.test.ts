@@ -179,3 +179,15 @@ test("the switch links one person, and says what is missing", async (t) => {
   assert.deepEqual([s.people[0].linked, s.profiles[0].unsent.length, s.apps.tremplin], [true, 1, false]);
   assert.match((await (await post("/api/sync", { profile: me })).json()).message, /not connected/);
 });
+test("the page turns an offer into a project, for its own person only", async (t) => {
+  let asked = "";
+  const { atlas, post, base, me } = await open(t, { hasKey: false, runner: async (x) => { asked = x.prompt; } }), other = (await (await post("/api/profile/new", { name: "Other" })).json()).id;
+  const [{ id }] = await atlas.people.db.query("insert into openings (person, map, job, url, title, company, place, salary, source, posted, body) values ($1, 'ai', 'ai-engineer', 'https://jobs.example.com/1', 'AI Engineer', 'Acme', 'Remote', 'x', 'x', now(), 'You build RAG here.') returning id", [me]);
+  const offer = `fresh:${id}`, read = (profile: string) => fetch(`${base}/api/offer/asks?profile=${profile}&offer=${offer}`);
+  const o = await (await read(me)).json();
+  assert.deepEqual([o.asks.map((a: { id: string }) => a.id), "text" in o, (await read(other)).status], [["ai/rag"], false, 400]);
+  assert.equal((await post("/api/project/from-offer", { profile: other, offer, asks: ["ai/rag"], weeks: 3, hoursPerWeek: 8 })).status, 400);
+  assert.equal((await post("/api/project/from-offer", { profile: me, offer, asks: ["ai/rag"], weeks: 3, hoursPerWeek: 8, idea: "" })).status, 200);
+  for (let n = 0; n < 50 && !asked; n++) await new Promise((r) => setTimeout(r, 20));
+  assert.match(asked, /what the offer asks for/);
+});

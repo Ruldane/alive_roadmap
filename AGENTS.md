@@ -65,7 +65,7 @@ Read the file for the part you are about to change. Each one takes a minute.
 | a new field, a station, a lesson | [docs/maps.md](docs/maps.md): adding a map or a station, step by step |
 | `jobs.ts`, `demand.ts`, `market.ts`, `weekly.ts` | [docs/market.md](docs/market.md): counting postings, trends, weekly update |
 | `profiles.ts`, offers a person brought | [docs/profiles.md](docs/profiles.md): marks, routes, best next skill |
-| `projects.ts`, `build.ts` | [docs/projects.md](docs/projects.md): a map for any subject, how Claude draws it |
+| `projects.ts`, `build.ts`, `fromoffer.ts` | [docs/projects.md](docs/projects.md): a map for any subject, how Claude draws it |
 | `openings.ts` | [docs/openings.md](docs/openings.md): fresh offers, their rules, sending one to the other apps |
 | `daily.ts`, `articles.ts`, `claudecode.ts`, `scripts/schedule.ts` | [docs/articles.md](docs/articles.md): the daily search by Claude Code |
 | `proof.ts`, `links.ts`, `sync.ts`, `relay.ts`, `gate.ts` | [docs/proof-and-neighbours.md](docs/proof-and-neighbours.md): gold stations, Tremplin, Resume Studio, the exchange between them |

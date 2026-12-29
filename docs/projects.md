@@ -16,6 +16,17 @@ A build takes the project, so two never run together, then works in the backgrou
 
 Drawing again keeps the marks and links of the stations that keep their name.
 
+## From an offer (`fromoffer.ts`)
+A project can start from a fresh offer (`fresh:12`) or from one the person brought (`kept:ai:acme`). It is one small thing to build that shows what the offer asks for and the person cannot show yet.
+
+1. `readOffer` lists the skills the offer names, with its own words. What is not marked as known comes first. A fresh offer is read with the usual words of each skill, at no cost.
+2. The person chooses up to five, and says how many weeks they have.
+3. Claude draws the map with the offer in front of it. Some stations teach, and use the field map where it has the skill. The others build, and say in `proves` what their result shows.
+
+`checkOffer` refuses a map when a chosen skill is shown by no station that builds something, when a station of a field map claims to prove one, or when the hours do not fit in the time (10% more is allowed). With an API key, Claude gets one more try with the reason.
+
+The tab "The offer" says where each thing is shown. It counts one only when the person marks such a station as known. The project never says more than what is built, and it does not look for other offers. An offer has one project at a time.
+
 ## What the code checks
 - Real lines, no station twice, nothing that waits for itself.
 - A link is opened by the app, which reads title, author and date. A link of Claude that does not open is refused. A link of the person is kept, and says that the page could not be read.

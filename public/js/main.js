@@ -6,7 +6,7 @@ import * as map from "./map.js";
 import { jobPage, keptPage, planPanel, profilePanel, routePage, startPage } from "./mine.js";
 import { colorOf, inkOn } from "./net.js";
 import { offersPage } from "./offers.js";
-import { editPanel, isEmpty, newPage, stationPanel, stationsPage, waitingPage } from "./projects.js";
+import { editPanel, forOfferPage, isEmpty, newPage, stationPanel, stationsPage, waitingPage } from "./projects.js";
 import { drawMenus, drawPeople, drawSide } from "./side.js";
 import { skillPanel } from "./skill.js";
 import { postingPanel, weekPanel } from "./week.js";
@@ -106,10 +106,9 @@ function settle(want) {
   }
   if (at.menu === "projects") {
     if (at.id !== "new" && !app.projects.some((p) => p.id === at.id)) Object.assign(at, { id: app.projects[0]?.id ?? "new", tab: "", open: "" });
-    const tabs = at.id === "new" ? [""] : ["map", "stations", "articles"];
+    const p = app.projects.find((x) => x.id === at.id), tabs = at.id === "new" ? [""] : ["map", "stations", ...(p?.offer ? ["offer"] : []), "articles"];
     if (!tabs.includes(at.tab)) at.tab = small ? tabs[1] ?? "" : tabs[0];
-    const p = app.projects.find((x) => x.id === at.id);
-    if (at.open && !p?.stations.some((s) => s.id === at.open)) at.open = "";
+    if (at.open && !(at.id === "new" ? me && /^(fresh|kept):/.test(at.open) : p?.stations.some((s) => s.id === at.open))) at.open = "";
   }
   if (at.menu === "offers" && at.id === "kept" && (!me || !fields.includes(at.map))) Object.assign(at, { map: "", id: "", open: "" });
   if (["maps", "jobs"].includes(at.menu) && at.open && at.map === app.map && !app.skill(at.open)) at.open = "";
@@ -175,7 +174,7 @@ function fill(box, kids, fresh) {
 function page() {
   const { at } = app;
   if (at.menu === "jobs") return at.id === "add" ? (app.profile() ? jobPage(app, render) : startPage(app, render)) : at.tab === "offers" ? offersPage(app, { map: at.map, job: at.id }) : at.tab === "articles" ? articlesPage(app, app.goal("job", at.map, at.id)) : routePage(app);
-  if (at.menu === "projects") return at.id === "new" ? newPage(app, render) : isEmpty(app.project()) ? waitingPage(app) : at.tab === "articles" ? articlesPage(app, app.goal("project", "projects", at.id)) : stationsPage(app);
+  if (at.menu === "projects") return at.id === "new" ? newPage(app, render) : isEmpty(app.project()) ? waitingPage(app) : at.tab === "articles" ? articlesPage(app, app.goal("project", "projects", at.id)) : at.tab === "offer" ? forOfferPage(app) : stationsPage(app);
   if (at.menu === "offers") return at.id === "kept" ? keptPage(app, render) : offersPage(app, at.map ? { map: at.map, job: at.id } : null);
   return articlesPage(app, at.id);
 }
@@ -212,8 +211,8 @@ function head() {
   } else if (p) {
     const known = p.stations.filter((s) => KNOWN.includes(s.status)).length;
     about = isEmpty(p) ? "" : `You know ${known} of the ${n(p.stations.length, "station")}. ${left(p.stations, (s) => KNOWN.includes(s.status), p.hoursPerWeek)}`;
-    acts = [toggle("Edit", "pencil-simple", "edit")]; if (!isEmpty(p)) tabs = [["map", "Map"], ["stations", "Stations"], ["articles", "Articles", unread(app, app.goal("project", "projects", p.id))]];
-  } else if (at.menu === "projects") about = "Anything: a dish, a course, a tool, a big piece of work for your company.";
+    acts = [toggle("Edit", "pencil-simple", "edit")]; if (!isEmpty(p)) tabs = [["map", "Map"], ["stations", "Stations"], ...(p.offer ? [["offer", "The offer"]] : []), ["articles", "Articles", unread(app, app.goal("project", "projects", p.id))]];
+  } else if (at.menu === "projects") about = at.open ? "Made from an offer, to show what it asks for." : "Anything: a dish, a course, a tool, a big piece of work for your company.";
   else if (at.menu === "jobs") about = "A job belongs on a map when its real postings ask for it.";
   else if (at.menu === "offers") about = at.id === "kept" ? "Postings you brought here, compared with what you know." : "Published in the last 24 hours, fully remote, open to somebody in France, in English or French, from €65,000 a year.";
   else about = "Recent work from people who are recognised in their field, chosen for your jobs and your projects.";
@@ -272,7 +271,7 @@ function close() {
 }
 function redraw() { render(); }
 function panel() {
-  const el = $("#panel"), { at } = app, kind = app.panel ?? (at.open && at.id !== "kept" ? (at.menu === "projects" ? "station" : "skill") : null), key = kind ? `${kind} ${at.open}` : "";
+  const el = $("#panel"), { at } = app, kind = app.panel ?? (at.open && at.id !== "kept" && !(at.menu === "projects" && at.id === "new") ? (at.menu === "projects" ? "station" : "skill") : null), key = kind ? `${kind} ${at.open}` : "";
   const parts = !kind ? [] : kind === "skill" ? skillPanel(app) : kind === "station" ? stationPanel(app, render) : TOOLS[kind](app, render), fresh = key !== shown;
   shown = parts?.length ? key : "";
   el.hidden = !shown; document.body.classList.toggle("with-panel", !!shown);

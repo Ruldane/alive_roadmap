@@ -21,6 +21,9 @@ An offer goes to one job of the person, the one that has the fewest today. The s
 
 It runs once a day, with the button, or when an assistant is asked: `find_openings_now`, or its own search with `suggest_opening`. The switch is `offers` in `settings.json`, "Fresh offers" on the page. A project gets offers only when it names a job.
 
+## Making a project from one
+"Make a project from it" turns an offer into something small to build and show: see [projects.md](projects.md).
+
 ## Sending one
 "Send to Tremplin and Resume Studio" sends the text the app holds, one call for each app (see [proof-and-neighbours.md](proof-and-neighbours.md)). With a token the app calls directly. Without one Claude Code does, or Codex when Claude Code is missing, signed out or out of its limit, and never after a call that may have been made. The click is the approval here. Tremplin may still ask for its own. Nothing goes to an employer.
 
