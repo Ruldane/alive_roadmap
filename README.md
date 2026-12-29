@@ -59,8 +59,8 @@ Everything else is optional, and the app works without it:
 
 <table>
 <tr>
-<td width="62%"><img src="docs/images/station.png" alt="The station RAG and document processing, open next to the map"></td>
-<td width="38%"><img src="docs/images/learn.png" alt="What to learn: each point is followed by its sources and the exact words to look for"></td>
+<td width="62%" valign="top"><img src="docs/images/station.png" alt="The station RAG and document processing, open next to the map"></td>
+<td width="38%" valign="top"><img src="docs/images/learn.png" alt="What to learn: each point is followed by its sources and the exact words to look for"></td>
 </tr>
 </table>
 
@@ -92,19 +92,7 @@ The general map belongs to nobody. Create a profile, and you get a personal copy
 
 ## How it works
 
-```mermaid
-flowchart LR
-  boards["Public job boards<br>Greenhouse, Ashby, Lever"] -->|every week| count["Count the skills<br>in each posting"]
-  web["Pages, videos, courses"] -->|opened and read| gate["Link rules"]
-  count --> maps[("General maps<br>JSON files in data/")]
-  gate --> maps
-  maps --> app["Web app<br>localhost:4322"]
-  maps --> mcp["MCP server<br>56 tools"]
-  people[("Profiles<br>Postgres in Docker")] --> app
-  people --> mcp
-  app <--> you(["You"])
-  mcp <--> assistant(["Claude Code<br>or another assistant"])
-```
+<img src="docs/images/how-it-works.png" alt="Job boards are counted every week and web pages pass the link rules: both feed the general maps. The web app and the MCP server read those maps, and the profiles kept in Postgres. You use the app in the browser, your AI assistant uses the MCP server." width="100%">
 
 ### 1. Demand is counted
 
@@ -118,18 +106,12 @@ The count is made again every week. An arrow for "more asked" or "less asked" ap
 
 The same code checks every link, whether it comes from you or from an AI assistant:
 
-```mermaid
-flowchart TD
-  link["A new link"] --> expert{"By someone on the list<br>of recognised experts?"}
-  expert -->|yes| date{"Opens, with a date<br>under 24 months?"}
-  date -->|yes| seen{"Video: 10,000 views?<br>Udemy: 10,000 reviews and<br>updated within 12 months?"}
-  seen -->|yes| words{"Are the words that teach<br>the point on the page?"}
-  words -->|yes| added["On the map"]
-  expert -->|no| refused["Refused, with the reason"]
-  date -->|no| refused
-  seen -->|no| refused
-  words -->|no| refused
-```
+<img src="docs/images/link-rules.png" alt="A new link passes four checks before it is on the map: who, when, how many, where. One no is enough to refuse it." width="100%">
+
+- **Who.** The page belongs to someone on the list of recognised experts.
+- **When.** It opens, and shows a date from the last 24 months.
+- **How many.** A video has at least 10,000 views. A Udemy course has at least 10,000 reviews and an update in the last 12 months.
+- **Where.** The words that teach the point are on the page. For a video or a course, the chapter is named.
 
 The four lists hold 190 experts and organisations, each with the reason it is there. The tests fail if any point of any station is left without a source.
 
